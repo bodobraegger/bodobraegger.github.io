@@ -1,7 +1,7 @@
 ---
 title: Bodo Braegger
 description: Bodo Braegger's Portfolio
-mistyrose: true
+randomBackgrounds: true
 ---
 
 <script setup>

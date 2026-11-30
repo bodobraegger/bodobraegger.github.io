@@ -22,6 +22,24 @@ const { viewCount, trackView } = usePageViews(route.path)
 
 const showViews = frontmatter.showViews ?? true
 
+const BACKGROUNDS = ['plum', 'orchid', 'honeydew', 'mistyrose'] as const
+type Background = typeof BACKGROUNDS[number]
+const SINGLE_BACKGROUND_CHANCE = 1 / 3
+
+// With `randomBackgrounds`, a page shows one background (1 in 3) or two
+// different ones (2 in 3), each equally likely. The choice waits for the
+// mount, so the prerendered HTML and the hydrated page stay the same.
+const randomBackgrounds = ref<Background[]>([])
+function chooseBackgrounds() {
+  const remaining: Background[] = [...BACKGROUNDS]
+  const count = Math.random() < SINGLE_BACKGROUND_CHANCE ? 1 : 2
+  randomBackgrounds.value = Array.from({ length: count }, () =>
+    remaining.splice(Math.floor(Math.random() * remaining.length), 1)[0])
+}
+function showsBackground(background: Background) {
+  return Boolean(frontmatter[background]) || randomBackgrounds.value.includes(background)
+}
+
 const language = resolveLanguage(frontmatter.lang, route.path)
 const translations = findTranslations(router.getRoutes(), route.path)
 
@@ -38,6 +56,9 @@ let checklist: Promise<() => void> | undefined
 onUnmounted(() => checklist?.then(disconnect => disconnect(), () => {}))
 
 onMounted(() => {
+  if (frontmatter.randomBackgrounds)
+    chooseBackgrounds()
+
   // Track view on mount
   trackView()
 
@@ -284,16 +305,16 @@ if (frontmatter.hydra) {
   <ClientOnly v-if="frontmatter.hydraBackground">
     <HydraBackground />
   </ClientOnly>
-  <ClientOnly v-if="frontmatter.plum">
+  <ClientOnly v-if="showsBackground('plum')">
     <Plum />
   </ClientOnly>
-  <ClientOnly v-if="frontmatter.orchid">
+  <ClientOnly v-if="showsBackground('orchid')">
     <Orchid />
   </ClientOnly>
-  <ClientOnly v-if="frontmatter.honeydew">
+  <ClientOnly v-if="showsBackground('honeydew')">
     <Honeydew />
   </ClientOnly>
-  <ClientOnly v-if="frontmatter.mistyrose">
+  <ClientOnly v-if="showsBackground('mistyrose')">
     <MistyRose />
   </ClientOnly>
   <!-- Vines grow from the titles that MistyRoseTitle marks, the page title
