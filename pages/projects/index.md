@@ -44,7 +44,7 @@ projects:
       place: Rio de Janeiro, BR
     - name: 'rj-bd - water quality'
       link: './rj-bd'
-      desc: 'Beach water quality monitoring for Rio de Janeiro. Automated weekly updates from INEA bulletins. Live at <a href="https://bbo.do/rj-bd">bbo.do/rj-bd</a>.'
+      desc: 'Beach water quality for 37 beaches in Rio de Janeiro and Niterói. Automated daily updates from INEA bulletins and the INEA Power BI dashboard. Live at <a href="https://bbo.do/rj-bd">bbo.do/rj-bd</a>.'
       date: '2026-03-02'
       place: Rio de Janeiro, BR
     - name: 'thilo, schweizer pfadi büchlein'
