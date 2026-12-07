@@ -55,7 +55,6 @@ function isSectionActive(section: string) {
 
 .header {
   mask-image: linear-gradient(to bottom, var(--c-bg) 0%, var(--c-bg) 60%, rgba(0, 0, 0, 0.5) 85%, transparent 100%);
-  filter: var(--xerox);
   transition:
     backdrop-filter 0.3s ease,
     -webkit-backdrop-filter 0.9s ease,
@@ -95,7 +94,10 @@ button {
   }
 }
 
+/* On .nav, not .header: Firefox drops the backdrop-filter of an element
+   that also has an SVG filter */
 .nav {
+  filter: var(--xerox);
   padding: 1.75rem;
   width: 100%;
   display: grid;
