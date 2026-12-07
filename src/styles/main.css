@@ -91,6 +91,17 @@ html {
     filter: invert(1) hue-rotate(180deg);
   }
 
+  div.bottom-blur {
+    /* 12px solid, then the fade of the header: half at 62% of the fade */
+    mask-image: linear-gradient(to top, var(--c-bg) 0, var(--c-bg) 12px, rgba(0, 0, 0, 0.5) 29px, transparent 100%);
+    /* The width at which the header drops its blur, see NavBar.vue */
+    @media (min-width: 1817px) {
+      & {
+        display: none;
+      }
+    }
+  }
+
   div.page-background {
     background: linear-gradient(var(--c-scrollbar-hover) 0%, var(--c-scrollbar) 12%, var(--c-bg) 100%);
     position: fixed;

@@ -52,6 +52,9 @@ useHead({
         <RouterView />
       </WrapperPost>
     </main>
+    <!-- The header blur mirrored at the bottom of the viewport. It lies under
+         the footer (same z-index, earlier in the DOM), so the footer stays sharp. -->
+    <div class="bottom-blur fixed bottom-0 inset-x-0 h-10 z-39 backdrop-blur-sm pointer-events-none print:hidden" />
     <Footer />
     <!-- The grain lies over everything, the nav and the chat included, and moves with the page like the grain of a print -->
     <FilmGrain v-if="grain" class="film-grain--top" :stock="stock" />
