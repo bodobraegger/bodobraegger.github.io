@@ -165,7 +165,7 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
    and keeps its shape on a phone and on a wide screen. */
 .plaque {
   container-type: inline-size;
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
   filter: var(--xerox);
 }
 
