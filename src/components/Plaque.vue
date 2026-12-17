@@ -221,12 +221,14 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
     'wght' 700;
 }
 
-/* Bound to the left edge of the fixed box, so the line starts flush with the
-   lines above it while the wave changes the width of the letters. */
+/* Bound to both edges of the fixed box, so the line keeps its width while the
+   wave changes the width of the letters: the gaps between them take up the
+   difference. */
 .tail-wave {
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
 }
 
 /* Every letter drifts between two points of its own on the MONO, wght and
