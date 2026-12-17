@@ -2,10 +2,13 @@
 import { useHead } from '@unhead/vue'
 import { defineAsyncComponent } from 'vue'
 import { chatWanted } from '~/lib/chat-widget'
+import { useSelectionColors } from '~/composables/useSelectionColors'
 
 const ChatWidget = defineAsyncComponent(() => import('./components/ChatWidget.vue'))
 
 const route = useRoute()
+
+useSelectionColors()
 
 // Every page has film grain. `grain: <stock>` in the frontmatter, such as
 // `grain: tri-x-400`, chooses the film, and `grain: false` removes it.

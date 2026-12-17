@@ -111,8 +111,10 @@ html {
   }
 }
 
+/* src/composables/useSelectionColors.ts sets a new pair for each selection */
 ::selection {
-  background: #8884;
+  color: var(--selection-color, #ff0);
+  background: color-mix(in srgb, var(--selection-background, #00f) var(--selection-opacity, 90%), transparent);
 }
 
 :focus-visible {

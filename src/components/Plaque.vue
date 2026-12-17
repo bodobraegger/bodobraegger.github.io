@@ -211,6 +211,7 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
   letter-spacing: 0.187em;
   opacity: 0.8;
   white-space: nowrap;
+  --selection-opacity: 70%;
 }
 
 .tail-sizer {
