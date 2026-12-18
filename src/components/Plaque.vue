@@ -121,8 +121,23 @@ const TAIL_LETTERS = [...TAIL].map((letter, position) => ({
   ...letterDrift(position),
 }))
 
+const HEADLINE_SELECTION_DELAY = 3000
+
+const headline = ref<HTMLElement>()
 const letters = ref<HTMLElement[]>([])
 let drifts: Animation[] = []
+
+function selectHeadline() {
+  const selection = getSelection()
+  if (!selection?.isCollapsed || !headline.value)
+    return
+  const range = document.createRange()
+  range.selectNodeContents(headline.value)
+  selection.removeAllRanges()
+  selection.addRange(range)
+}
+
+useTimeoutFn(selectHeadline, HEADLINE_SELECTION_DELAY)
 
 // All letters start in the same frame, so they keep their shared ticks
 onMounted(() => {
@@ -140,7 +155,7 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
 <template>
   <section class="plaque">
     <h1 class="masthead">
-      <span class="headline font-body">{{ HEADLINE }}</span>
+      <span ref="headline" class="headline font-body">{{ HEADLINE }}</span>
       <span class="subline font-serif">{{ SUBLINE }}</span>
       <span class="tail font-body">
         <!-- A copy at the widest point of the axes holds the width of the
