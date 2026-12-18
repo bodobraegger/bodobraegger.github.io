@@ -12,9 +12,7 @@ import Plaque from '../src/components/Plaque.vue'
 
 <!-- @layout-full-width: the plaque spans the page, the text below keeps the prose column -->
 
-<MistyRoseTitle>
-  <Plaque />
-</MistyRoseTitle>
+<Plaque />
 
 <div class="prose m-auto lg:max-w-none! lg:columns-2 lg:gap-12">
 
