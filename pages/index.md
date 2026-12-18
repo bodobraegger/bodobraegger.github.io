@@ -10,7 +10,7 @@ import Plaque from '../src/components/Plaque.vue'
 // import HomeMeta from '../src/components/HomeMeta.vue'
 </script>
 
-<!-- @layout-full-width: the plaque spans the page, the text below keeps the prose column -->
+<!-- @layout-full-width -->
 
 <Plaque />
 
