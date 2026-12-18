@@ -1,6 +1,6 @@
 import { defaultDocument, useEventListener } from '@vueuse/core'
 
-const MIN_CONTRAST = 1
+const MIN_CONTRAST = 2
 
 const CHANNEL_WEIGHTS = [0.2126, 0.7152, 0.0722]
 
