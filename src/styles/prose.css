@@ -263,7 +263,7 @@
   p > img,
   p > picture > img {
     width: 100%;
-    --uno: shadow rounded-lg;
+    --uno: rounded-lg;
     transform: scale(1.05);
     margin: 2.6em 0;
   }
