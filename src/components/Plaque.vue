@@ -129,6 +129,7 @@ const WORD = /\p{L}[\p{L}'-]*\p{L}/gu
 const MAX_RANDOM_WORDS = 5
 
 const plaque = ref<HTMLElement>()
+const masthead = ref<HTMLElement>()
 const headline = ref<HTMLElement>()
 const subline = ref<HTMLElement>()
 const letters = ref<HTMLElement[]>([])
@@ -194,6 +195,15 @@ const autoSelection = useIntervalFn(() => {
 }, AUTO_SELECTION_INTERVAL)
 useEventListener(INTERACTION_EVENTS, autoSelection.pause, { passive: true })
 
+// The stretch that widens the masthead to the column. It is 1 while the
+// masthead lies flat, and only the rotated masthead on a phone uses it.
+const stretch = ref(1)
+function fillColumn() {
+  if (plaque.value && masthead.value)
+    stretch.value = plaque.value.clientWidth / masthead.value.offsetWidth
+}
+useResizeObserver([plaque, masthead], fillColumn)
+
 // All letters start in the same frame, so they keep their shared ticks
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -209,7 +219,7 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
 
 <template>
   <section ref="plaque" class="plaque">
-    <h1 class="masthead">
+    <h1 ref="masthead" class="masthead" :style="{ '--plaque-stretch': stretch }">
       <span ref="headline" class="headline font-body">{{ HEADLINE }}</span>
       <span ref="subline" class="subline font-serif">{{ SUBLINE }}</span>
       <span class="tail font-body">
@@ -231,19 +241,35 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
 </template>
 
 <style scoped>
-/* Every size below is in cqw, so the masthead follows the width of the column
-   and keeps its shape on a phone and on a wide screen. */
+/* Every size below is in --plaque-unit, a hundredth of the length the name
+   spans, so the masthead keeps its shape at any width. */
 .plaque {
+  --plaque-unit: 1cqw;
   container-type: inline-size;
   margin-bottom: 2.5rem;
   filter: var(--xerox);
 }
 
+/* On a phone the masthead turns a quarter to the right and runs down the
+   screen, and --plaque-stretch (see fillColumn) widens it to the column. The
+   edges are logical, so they turn with it. */
+@media (max-width: 640px) {
+  .plaque {
+    --plaque-unit: calc((100svh - 8rem) / 100);
+  }
+
+  .masthead {
+    writing-mode: vertical-rl;
+    transform: scaleX(var(--plaque-stretch, 1));
+    transform-origin: left;
+  }
+}
+
 .masthead {
   display: block;
   margin: 0;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--fg-deeper);
+  padding-block-end: 0.4rem;
+  border-block-end: 1px solid var(--fg-deeper);
   font-weight: normal;
   line-height: 1;
   color: var(--fg-deeper);
@@ -253,7 +279,7 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
    so the letters read as one block. */
 .headline {
   display: block;
-  font-size: 18.5cqw;
+  font-size: calc(18.5 * var(--plaque-unit));
   font-weight: 700;
   line-height: 0.82;
   letter-spacing: -0.045em;
@@ -263,8 +289,8 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
 
 .subline {
   display: block;
-  margin-top: 1.2cqw;
-  font-size: 8.56cqw;
+  margin-block-start: calc(1.2 * var(--plaque-unit));
+  font-size: calc(8.56 * var(--plaque-unit));
   line-height: 0.95;
   letter-spacing: -0.01em;
   text-transform: uppercase;
@@ -275,8 +301,8 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
 .tail {
   display: block;
   position: relative;
-  margin-top: 0.8cqw;
-  font-size: 3.6cqw;
+  margin-block-start: calc(0.8 * var(--plaque-unit));
+  font-size: calc(3.6 * var(--plaque-unit));
   line-height: 1.1;
   letter-spacing: 0.187em;
   opacity: 0.8;
