@@ -117,6 +117,14 @@ html {
   background: color-mix(in srgb, var(--selection-background, #00f) var(--selection-opacity, 90%), transparent);
 }
 
+/* The automatic selection of the plaque on iOS, which ignores ::selection.
+   A separate rule, because a browser without ::highlight drops a whole
+   selector list that contains it. */
+::highlight(auto-selection) {
+  color: var(--selection-color, #ff0);
+  background: color-mix(in srgb, var(--selection-background, #00f) var(--selection-opacity, 90%), transparent);
+}
+
 :focus-visible {
   outline: 1px solid blue;
   outline-offset: 4px;

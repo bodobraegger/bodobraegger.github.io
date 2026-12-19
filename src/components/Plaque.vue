@@ -127,6 +127,8 @@ const AUTO_SELECTION_INTERVAL = 2000
 const INTERACTION_EVENTS: (keyof WindowEventMap)[] = ['pointerdown', 'keydown']
 const WORD = /\p{L}[\p{L}'-]*\p{L}/gu
 const MAX_RANDOM_WORDS = 5
+// The name main.css styles as ::highlight(auto-selection)
+const AUTO_SELECTION_HIGHLIGHT = 'auto-selection'
 
 const plaque = ref<HTMLElement>()
 const masthead = ref<HTMLElement>()
@@ -178,6 +180,17 @@ const AUTO_SELECTIONS = [
   () => rangeInSubline('software'),
 ]
 
+/**
+ * iOS draws a selection in the system color and ignores ::selection, so there
+ * the steps paint a highlight with the same colors instead. iPadOS reports
+ * itself as a Mac, and only its touch points tell it apart.
+ */
+function paintsHighlight() {
+  const isIos = /iP(?:hone|ad|od)/.test(navigator.userAgent)
+    || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
+  return isIos && 'highlights' in CSS
+}
+
 // Steps through AUTO_SELECTIONS until the visitor presses a key or a pointer.
 // A selection of the visitor's own before the first step cancels it.
 let step = 0
@@ -189,11 +202,21 @@ const autoSelection = useIntervalFn(() => {
   }
   const range = (AUTO_SELECTIONS[step] ?? randomWordsRange)()
   step++
-  selection.removeAllRanges()
   chooseSelectionColors()
+  if (paintsHighlight()) {
+    CSS.highlights.set(AUTO_SELECTION_HIGHLIGHT, new Highlight(range))
+    return
+  }
+  selection.removeAllRanges()
   selection.addRange(range)
 }, AUTO_SELECTION_INTERVAL)
-useEventListener(INTERACTION_EVENTS, autoSelection.pause, { passive: true })
+
+function stopAutoSelection() {
+  autoSelection.pause()
+  if ('highlights' in CSS)
+    CSS.highlights.delete(AUTO_SELECTION_HIGHLIGHT)
+}
+useEventListener(INTERACTION_EVENTS, stopAutoSelection, { passive: true })
 
 // The stretch that widens the masthead to the column. It is 1 while the
 // masthead lies flat, and only the rotated masthead on a phone uses it.
