@@ -20,7 +20,9 @@ const isExternal = computed(() =>
 const href = computed(() =>
   isExternal.value
     ? (props.item.link ?? '.')
-    : `/projects/${props.item.link!.replace('./projects/', '').replace('./', '')}`,
+    : props.item.link!.startsWith('/')
+      ? props.item.link!
+      : `/projects/${props.item.link!.replace('./projects/', '').replace('./', '')}`,
 )
 
 const isHovering = ref(false)

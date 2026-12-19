@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" role="img" aria-label="CMO setup: the model sends shell commands through the agent loop into a hardened task container; a verifier on the host reads the final state from outside and computes the reward">
+<style>
+.bg{fill:none}.t{fill:#191919;font:13px ui-sans-serif,system-ui,sans-serif}.s{fill:#666;font:12px ui-sans-serif,system-ui,sans-serif}
+.m{fill:#191919;font:12px ui-monospace,monospace}.box{fill:none;stroke:#666;stroke-width:1.5}.zone{fill:none;stroke:#999;stroke-width:1;stroke-dasharray:5 4}
+.ln{stroke:#666;stroke-width:1.5;fill:none}.ah{fill:#666}.grid{stroke:#ddd;stroke-width:1}.e{fill:#257de0}.h{fill:#f47230}
+@media (prefers-color-scheme:dark){.t,.m{fill:#efefef}.s{fill:#9c9c9c}.box,.ln{stroke:#9c9c9c}.ah{fill:#9c9c9c}.zone{stroke:#777}.grid{stroke:#383838}.e{fill:#338ced}.h{fill:#e76624}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker><filter id="xerox" x="-6%" y="-25%" width="112%" height="150%" color-interpolation-filters="sRGB"><feTurbulence baseFrequency="0.01 0.02" numOctaves="2" result="swell"/><feDisplacementMap in="SourceGraphic" in2="swell" scale="1" result="warped"/><feComposite in="SourceGraphic" in2="warped" operator="atop" result="edged"/><feTurbulence baseFrequency="2" numOctaves="2" result="grain"/><feDisplacementMap in="edged" in2="grain" scale="0.7" result="rough"/><feComposite in="edged" in2="rough" operator="atop"/></filter></defs>
+<g filter="url(#xerox)">
+<rect class="zone" x="200" y="12" width="548" height="306"/>
+<text class="s" x="214" y="32">host</text>
+<rect class="box" x="12" y="60" width="160" height="70"/>
+<text class="t" x="24" y="82" font-weight="600">LLM</text>
+<text class="s" x="24" y="102">any OpenAI-compatible</text>
+<text class="s" x="24" y="119">endpoint</text>
+<rect class="box" x="222" y="50" width="200" height="90"/>
+<text class="t" x="234" y="72" font-weight="600">agent loop</text>
+<text class="s" x="234" y="92">reset(seed), step(action)</text>
+<text class="s" x="234" y="109">one shell command per step,</text>
+<text class="s" x="234" y="126">step limit 30 or 50</text>
+<rect class="box" x="500" y="50" width="236" height="110"/>
+<text class="t" x="512" y="72" font-weight="600">task container</text>
+<text class="s" x="512" y="92">seeded compromise, live service</text>
+<text class="s" x="512" y="109">agent: root shell, no network,</text>
+<text class="s" x="512" y="126">few capabilities, limits</text>
+<text class="s" x="512" y="143">on memory and processes</text>
+<rect class="box" x="222" y="200" width="200" height="100"/>
+<text class="t" x="234" y="222" font-weight="600">verifier</text>
+<text class="s" x="234" y="242">docker cp, docker top,</text>
+<text class="s" x="234" y="259">side containers,</text>
+<text class="s" x="234" y="276">exploit replay</text>
+<rect class="box" x="500" y="205" width="236" height="90"/>
+<text class="t" x="512" y="227" font-weight="600">reward</text>
+<text class="s" x="512" y="247">all(health) x share of</text>
+<text class="s" x="512" y="264">checkpoints; a broken service</text>
+<text class="s" x="512" y="281">or a stray change gives 0</text>
+<line class="ln" x1="172" y1="88" x2="222" y2="88" marker-end="url(#a)"/>
+<line class="ln" x1="222" y1="102" x2="172" y2="102" marker-end="url(#a)"/>
+<line class="ln" x1="422" y1="82" x2="500" y2="82" marker-end="url(#a)"/>
+<text class="s" x="461.0" y="76.0" text-anchor="middle">command</text>
+<line class="ln" x1="500" y1="118" x2="422" y2="118" marker-end="url(#a)"/>
+<text class="s" x="461.0" y="134.0" text-anchor="middle">output</text>
+<line class="ln" x1="560" y1="160" x2="400" y2="200" marker-end="url(#a)"/>
+<text class="s" x="440.0" y="186.0" text-anchor="middle">final state, read from outside</text>
+<line class="ln" x1="422" y1="250" x2="500" y2="250" marker-end="url(#a)"/>
+</g></svg>
