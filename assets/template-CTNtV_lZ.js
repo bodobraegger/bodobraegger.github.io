@@ -1,1 +1,0 @@
-import{y as t}from"./app-ocZIFfY9.js";import{J as e,g as a,d as o}from"./vue-vendor-DkFWIH52.js";const s={class:"prose m-auto"},p={__name:"template",setup:p=>(t({title:"...",meta:[{property:"og:title",content:"..."},{name:"twitter:title",content:"..."}]}),(t,p)=>(e(),a("div",s,[...p[0]||(p[0]=[o("p",null,"…",-1)])])))};export{p as default};
