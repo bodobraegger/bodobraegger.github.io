@@ -67,7 +67,6 @@ projects:
       link: '/notes/2612-cmo'
       desc: 'An open-source environment that gives an LLM agent a shell on a compromised Docker container and scores the clean-up: the agent must remove the attack and keep the legitimate service working. Seven models ran 321 episodes on 10 seeded tasks. Source on <a href="https://github.com/bodobraegger/cmo">GitHub</a>.'
       date: '2026-12-19'
-      place: Rio de Janeiro, BR
     - name: Research Assistance
       link: 'https://ethz.ch'
       desc: 'I worked as a research assistant in the <a href="https://ip.ethz.ch/">Intellectual Property Group</a> of <a href="https://ethz.ch">ETH Zürich</a> for five years, next to my studies. I mainly engineered behavioral research software, building on Python, Django, and oTree, used in laboratories and online experiments that I also supervised at times, assisting on several papers and research projects at the <a href="https://gess.ethz.ch/en.html">ETH Department of Humanities, Social and Political Sciences</a>.'
