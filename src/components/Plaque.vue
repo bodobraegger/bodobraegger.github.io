@@ -1,4 +1,6 @@
 <script setup lang='ts'>
+import { chooseSelectionColors } from '~/composables/useSelectionColors'
+
 // The name across the top, with the trade and what it is for on the two lines
 // below it. Each line spans the whole column.
 const HEADLINE = 'Braegger'
@@ -121,23 +123,76 @@ const TAIL_LETTERS = [...TAIL].map((letter, position) => ({
   ...letterDrift(position),
 }))
 
-const HEADLINE_SELECTION_DELAY = 3000
+const AUTO_SELECTION_INTERVAL = 2000
+const INTERACTION_EVENTS: (keyof WindowEventMap)[] = ['pointerdown', 'keydown']
+const WORD = /\p{L}[\p{L}'-]*\p{L}/gu
+const MAX_RANDOM_WORDS = 5
 
+const plaque = ref<HTMLElement>()
 const headline = ref<HTMLElement>()
+const subline = ref<HTMLElement>()
 const letters = ref<HTMLElement[]>([])
 let drifts: Animation[] = []
 
-function selectHeadline() {
-  const selection = getSelection()
-  if (!selection?.isCollapsed || !headline.value)
-    return
+interface Word { text: Text, start: number, end: number }
+
+function rangeOfWords(first: Word, last: Word) {
   const range = document.createRange()
-  range.selectNodeContents(headline.value)
-  selection.removeAllRanges()
-  selection.addRange(range)
+  range.setStart(first.text, first.start)
+  range.setEnd(last.text, last.end)
+  return range
 }
 
-useTimeoutFn(selectHeadline, HEADLINE_SELECTION_DELAY)
+function rangeInSubline(word: string) {
+  const text = subline.value!.firstChild as Text
+  const start = text.data.indexOf(word)
+  const found = { text, start, end: start + word.length }
+  return rangeOfWords(found, found)
+}
+
+/** One to MAX_RANDOM_WORDS consecutive words from the visible text of the page. */
+function randomWordsRange() {
+  const root = plaque.value!.closest('article') ?? document.body
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const words: Word[] = []
+  for (let text = walker.nextNode() as Text | null; text; text = walker.nextNode() as Text | null) {
+    if (!text.parentElement?.checkVisibility({ visibilityProperty: true }))
+      continue
+    for (const match of text.data.matchAll(WORD))
+      words.push({ text, start: match.index, end: match.index + match[0].length })
+  }
+  const first = Math.floor(Math.random() * words.length)
+  const count = 1 + Math.floor(Math.random() * MAX_RANDOM_WORDS)
+  return rangeOfWords(words[first], words[Math.min(first + count, words.length) - 1])
+}
+
+/** The name, then the two halves of the trade, then runs of random words. */
+const AUTO_SELECTIONS = [
+  () => {
+    const range = document.createRange()
+    range.selectNodeContents(headline.value!)
+    return range
+  },
+  () => rangeInSubline('hard'),
+  () => rangeInSubline('software'),
+]
+
+// Steps through AUTO_SELECTIONS until the visitor presses a key or a pointer.
+// A selection of the visitor's own before the first step cancels it.
+let step = 0
+const autoSelection = useIntervalFn(() => {
+  const selection = getSelection()
+  if (!selection || (step === 0 && !selection.isCollapsed)) {
+    autoSelection.pause()
+    return
+  }
+  const range = (AUTO_SELECTIONS[step] ?? randomWordsRange)()
+  step++
+  selection.removeAllRanges()
+  chooseSelectionColors()
+  selection.addRange(range)
+}, AUTO_SELECTION_INTERVAL)
+useEventListener(INTERACTION_EVENTS, autoSelection.pause, { passive: true })
 
 // All letters start in the same frame, so they keep their shared ticks
 onMounted(() => {
@@ -153,10 +208,10 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
 </script>
 
 <template>
-  <section class="plaque">
+  <section ref="plaque" class="plaque">
     <h1 class="masthead">
       <span ref="headline" class="headline font-body">{{ HEADLINE }}</span>
-      <span class="subline font-serif">{{ SUBLINE }}</span>
+      <span ref="subline" class="subline font-serif">{{ SUBLINE }}</span>
       <span class="tail font-body">
         <!-- A copy at the widest point of the axes holds the width of the
              line, so the wave below changes no layout. -->
