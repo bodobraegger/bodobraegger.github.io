@@ -67,7 +67,7 @@ html.fonts-ready body {
 
 html {
   background-color: var(--c-bg);
-  filter: contrast(110%) brightness(100%);
+  filter: contrast(110%);
   overflow-x: hidden;
   overflow-y: scroll;
   scrollbar-gutter: stable both-edges;
@@ -169,7 +169,6 @@ html {
 
 @media (prefers-reduced-motion: no-preference) {
   html:not(.no-sliding) {
-    [slide-enter],
     .slide-enter {
       --enter-stage: 0;
       --enter-step: 100ms;

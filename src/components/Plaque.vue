@@ -392,10 +392,4 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
   display: flex;
   justify-content: space-between;
 }
-
-/* Every letter drifts between two points of its own on the MONO, wght and
-   slnt axes, see letterDrift. The skew needs a box of its own. */
-.tail-letter {
-  display: inline-block;
-}
 </style>
