@@ -25,8 +25,13 @@ const SELECTION_PAIRS = CHANNEL_SETS.flatMap(color => BACKGROUND_SETS
   .filter(background => background !== color && contrast(color, background) >= MIN_CONTRAST)
   .map(background => [toHex(color), toHex(background)]))
 
+let lastBackground = ''
+
+/** A random pair whose background differs from the last one. */
 export function chooseSelectionColors(root = document.documentElement) {
-  const [color, background] = SELECTION_PAIRS[Math.floor(Math.random() * SELECTION_PAIRS.length)]
+  const candidates = SELECTION_PAIRS.filter(([, background]) => background !== lastBackground)
+  const [color, background] = candidates[Math.floor(Math.random() * candidates.length)]
+  lastBackground = background
   root.style.setProperty('--selection-color', color)
   root.style.setProperty('--selection-background', background)
 }
