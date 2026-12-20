@@ -137,32 +137,46 @@ const subline = ref<HTMLElement>()
 const letters = ref<HTMLElement[]>([])
 let drifts: Animation[] = []
 
-interface Word { text: Text, start: number, end: number }
+interface Word { startText: Text, start: number, endText: Text, end: number }
 
 function rangeOfWords(first: Word, last: Word) {
   const range = document.createRange()
-  range.setStart(first.text, first.start)
-  range.setEnd(last.text, last.end)
+  range.setStart(first.startText, first.start)
+  range.setEnd(last.endText, last.end)
   return range
 }
 
 function rangeInSubline(word: string) {
   const text = subline.value!.firstChild as Text
   const start = text.data.indexOf(word)
-  const found = { text, start, end: start + word.length }
+  const found = { startText: text, start, endText: text, end: start + word.length }
   return rangeOfWords(found, found)
 }
 
-/** One to MAX_RANDOM_WORDS consecutive words from the visible text of the page. */
+/**
+ * One to MAX_RANDOM_WORDS consecutive words from the visible text of the page.
+ * Each letter of the tagline is an element of its own, so its words are found
+ * in TAIL and span the text of several letters.
+ */
 function randomWordsRange() {
   const root = plaque.value!.closest('article') ?? document.body
+  const tailLetters = [...plaque.value!.querySelectorAll('.tail-letter')].map(letter => letter.firstChild as Text)
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   const words: Word[] = []
   for (let text = walker.nextNode() as Text | null; text; text = walker.nextNode() as Text | null) {
+    if (tailLetters.includes(text)) {
+      if (text === tailLetters[0]) {
+        for (const match of TAIL.matchAll(WORD)) {
+          const endText = tailLetters[match.index + match[0].length - 1]
+          words.push({ startText: tailLetters[match.index], start: 0, endText, end: endText.length })
+        }
+      }
+      continue
+    }
     if (!text.parentElement?.checkVisibility({ visibilityProperty: true }))
       continue
     for (const match of text.data.matchAll(WORD))
-      words.push({ text, start: match.index, end: match.index + match[0].length })
+      words.push({ startText: text, start: match.index, endText: text, end: match.index + match[0].length })
   }
   const first = Math.floor(Math.random() * words.length)
   const count = 1 + Math.floor(Math.random() * MAX_RANDOM_WORDS)
