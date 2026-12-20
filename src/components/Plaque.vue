@@ -127,6 +127,8 @@ const AUTO_SELECTION_INTERVAL = 2000
 const INTERACTION_EVENTS: (keyof WindowEventMap)[] = ['pointerdown', 'keydown']
 const WORD = /\p{L}[\p{L}'-]*\p{L}/gu
 const MAX_RANDOM_WORDS = 5
+// "a" is missing because WORD needs two letters
+const FILLER_WORDS = new Set(['an', 'and', 'the', 'of', 'or', 'in', 'to', 'at'])
 // The name main.css styles as ::highlight(auto-selection)
 const AUTO_SELECTION_HIGHLIGHT = 'auto-selection'
 
@@ -137,7 +139,7 @@ const subline = ref<HTMLElement>()
 const letters = ref<HTMLElement[]>([])
 let drifts: Animation[] = []
 
-interface Word { startText: Text, start: number, endText: Text, end: number }
+interface Word { value: string, startText: Text, start: number, endText: Text, end: number }
 
 function rangeOfWords(first: Word, last: Word) {
   const range = document.createRange()
@@ -149,16 +151,16 @@ function rangeOfWords(first: Word, last: Word) {
 function rangeInSubline(word: string) {
   const text = subline.value!.firstChild as Text
   const start = text.data.indexOf(word)
-  const found = { startText: text, start, endText: text, end: start + word.length }
+  const found = { value: word, startText: text, start, endText: text, end: start + word.length }
   return rangeOfWords(found, found)
 }
 
 /**
- * One to MAX_RANDOM_WORDS consecutive words from the visible text of the page.
- * Each letter of the tagline is an element of its own, so its words are found
- * in TAIL and span the text of several letters.
+ * The visible words of the page, in document order. Each letter of the tagline
+ * is an element of its own, so its words are found in TAIL and span the text
+ * of several letters.
  */
-function randomWordsRange() {
+function collectWords() {
   const root = plaque.value!.closest('article') ?? document.body
   const tailLetters = [...plaque.value!.querySelectorAll('.tail-letter')].map(letter => letter.firstChild as Text)
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
@@ -168,7 +170,7 @@ function randomWordsRange() {
       if (text === tailLetters[0]) {
         for (const match of TAIL.matchAll(WORD)) {
           const endText = tailLetters[match.index + match[0].length - 1]
-          words.push({ startText: tailLetters[match.index], start: 0, endText, end: endText.length })
+          words.push({ value: match[0], startText: tailLetters[match.index], start: 0, endText, end: endText.length })
         }
       }
       continue
@@ -176,11 +178,24 @@ function randomWordsRange() {
     if (!text.parentElement?.checkVisibility({ visibilityProperty: true }))
       continue
     for (const match of text.data.matchAll(WORD))
-      words.push({ startText: text, start: match.index, endText: text, end: match.index + match[0].length })
+      words.push({ value: match[0], startText: text, start: match.index, endText: text, end: match.index + match[0].length })
   }
-  const first = Math.floor(Math.random() * words.length)
-  const count = 1 + Math.floor(Math.random() * MAX_RANDOM_WORDS)
-  return rangeOfWords(words[first], words[Math.min(first + count, words.length) - 1])
+  return words
+}
+
+// The page text does not change after the mount, so the words are collected once
+let pageWords: Word[] | undefined
+
+/** One to MAX_RANDOM_WORDS consecutive words, not only filler words such as "and the". */
+function randomWordsRange() {
+  const words = pageWords ??= collectWords()
+  let run: Word[]
+  do {
+    const first = Math.floor(Math.random() * words.length)
+    const count = 1 + Math.floor(Math.random() * MAX_RANDOM_WORDS)
+    run = words.slice(first, first + count)
+  } while (run.every(word => FILLER_WORDS.has(word.value.toLowerCase())))
+  return rangeOfWords(run[0], run[run.length - 1])
 }
 
 /** The name, then the two halves of the trade, then runs of random words. */
