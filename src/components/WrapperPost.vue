@@ -11,6 +11,13 @@ import MistyRoseTitle from '~/components/MistyRoseTitle.vue'
 const { frontmatter } = defineProps<{
   frontmatter: Record<string, any>
 }>()
+// The backgrounds render only in the browser and draw once the page is idle,
+// so they load as chunks of their own and stay off the critical path.
+const HydraBackground = defineAsyncComponent(() => import('~/components/HydraBackground.vue'))
+const Plum = defineAsyncComponent(() => import('~/components/Plum.vue'))
+const Orchid = defineAsyncComponent(() => import('~/components/Orchid.vue'))
+const Honeydew = defineAsyncComponent(() => import('~/components/Honeydew.vue'))
+const MistyRose = defineAsyncComponent(() => import('~/components/MistyRose.vue'))
 
 const router = useRouter()
 const route = useRoute()
