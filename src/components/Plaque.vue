@@ -214,10 +214,11 @@ const AUTO_SELECTIONS = [
  * the steps paint a highlight with the same colors instead. iPadOS reports
  * itself as a Mac, and only its touch points tell it apart.
  */
+let highlightPainting: boolean | undefined
 function paintsHighlight() {
-  const isIos = /iP(?:hone|ad|od)/.test(navigator.userAgent)
+  const isIos = () => /iP(?:hone|ad|od)/.test(navigator.userAgent)
     || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
-  return isIos && 'highlights' in CSS
+  return highlightPainting ??= isIos() && 'highlights' in CSS
 }
 
 // Steps through AUTO_SELECTIONS until the visitor presses a key or a pointer.
@@ -240,12 +241,13 @@ const autoSelection = useIntervalFn(() => {
   selection.addRange(range)
 }, AUTO_SELECTION_INTERVAL)
 
+const stopWatchingInteraction = useEventListener(INTERACTION_EVENTS, stopAutoSelection, { passive: true })
 function stopAutoSelection() {
   autoSelection.pause()
+  stopWatchingInteraction()
   if ('highlights' in CSS)
     CSS.highlights.delete(AUTO_SELECTION_HIGHLIGHT)
 }
-useEventListener(INTERACTION_EVENTS, stopAutoSelection, { passive: true })
 
 // The stretch that widens the masthead to the column. It is 1 while the
 // masthead lies flat, and only the rotated masthead on a phone uses it.
@@ -264,6 +266,18 @@ onMounted(() => {
     const { keyframes, duration, delay } = TAIL_LETTERS[position]
     return element.animate(keyframes, { duration, delay, iterations: Infinity, direction: 'alternate' })
   })
+})
+
+// Each tick reshapes the letters and runs the xerox filter again, so the drift
+// rests while the plaque is off screen. All letters pause and play in the same
+// call, so they keep their shared ticks.
+useIntersectionObserver(plaque, ([entry]) => {
+  for (const drift of drifts) {
+    if (entry.isIntersecting)
+      drift.play()
+    else
+      drift.pause()
+  }
 })
 
 onUnmounted(() => drifts.forEach(drift => drift.cancel()))
