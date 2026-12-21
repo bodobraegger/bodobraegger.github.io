@@ -5,6 +5,11 @@ description: Projects past & present
 plum: true
 projects:
   current focus:
+    - name: 'AI-supported interviews and job matching for UNHCR refugee services'
+      link: 'https://igaip.vlab.ethz.ch/'
+      desc: 'At ETH Zurich and the <a href="https://descil.ethz.ch/">Decision Science Laboratory</a>, I am the lead developer of a project funded by the International Geneva AI Innovation Program (IGAIP), for <a href="https://path2work.ethz.ch/">Path2Work</a>, a job platform for refugees. A <a href="https://igaip.vlab.ethz.ch/">voice-first AI agent</a> interviews refugees and builds their public profile, and a matching system pairs these profiles with job postings.'
+      date: '2026-09-01'
+      place: ETH Zürich, CH
     - name: Transdisciplinary Studies @ ZHdK
       link: 'https://www.zhdk.ch/en/degree-programmes/transdisciplinarystudies'
       desc: 'I am currently enrolled in the <a href="https://www.zhdk.ch/en/degree-programmes/transdisciplinarystudies">Transdisciplinary Studies</a> program at <a href="https://www.zhdk.ch/en">ZHdK</a>, where I am exploring the intersection of music, visual art, technology, and science.'
