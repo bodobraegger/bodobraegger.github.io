@@ -1,11 +1,9 @@
 <script setup lang='ts'>
-import { useScriptTag } from '@vueuse/core'
 import { useHead } from '@unhead/vue'
 import { formatDate } from '~/logics'
 import { LANGUAGE_DEFINITIONS, findTranslations, resolveLanguage, splitLanguageSuffix } from '~/logics/languages'
 import { usePageViews } from '~/composables/usePageViews'
 import { connectChecklist } from '~/lib/checklist'
-import { shareOneScreen } from '~/logics/screen-share'
 import MistyRoseTitle from '~/components/MistyRoseTitle.vue'
 
 const { frontmatter } = defineProps<{
@@ -135,172 +133,20 @@ onMounted(() => {
   }, 1)
 })
 
-// `a` is hydra's audio object: a.fft, a.show(), a.setBins(), a.onBeat.
-const AUDIO_PATTERN = /\ba\.(?:fft|show|hide|setBins|setSmooth|setCutoff|setScale|onBeat)\b/
-
-// hyper-hydra adds the array operators a sketch uses beside the fast, smooth
-// and ease that hydra-synth already provides. zfill is one of them. It used to
-// be served from glitch.me, which answers 410 since the free hosting closed, so
-// the old tag threw on every page that holds a sketch.
-const HYDRA_ARRAYS_URL = 'https://cdn.jsdelivr.net/gh/geikha/hyper-hydra@main/hydra-arrays.js'
-
-const LOAD_SCRIPT_PATTERN = /loadScript\(\s*["'`]([^"'`]+)["'`]\s*\)/g
-
-/**
- * A sketch that pulls in an extra shader library calls loadScript, which
- * returns a promise. The line after it runs at once and reaches for a function
- * the library has not defined yet. Loading those up front removes the race.
- *
- * useScriptTag reuses a tag that is already in the head and waits for its load
- * event, so a library named by two sketches is fetched once.
- */
-function loadSketchScripts(source: string) {
-  const urls = [...source.matchAll(LOAD_SCRIPT_PATTERN)].map(match => match[1])
-  return Promise
-    .all(urls.map(src => useScriptTag(src, undefined, { manual: true, async: true }).load()))
-    .catch(() => [])
-}
-
-// One screen choice serves every hydra instance on the page, so this is set up
-// for the code blocks and for the background alike. A reader who refuses the
-// screen gets the first picture of the page in its place, which keeps the
-// sketch fed with something that belongs to what they are reading.
+// Only a page with hydra loads its code, once it is mounted. A page left
+// before the module arrives sets nothing up.
 if (frontmatter.hydra || frontmatter.hydraBackground) {
-  let stopSharingScreen: (() => void) | null = null
-  onMounted(() => {
-    const firstImage = content.value?.querySelector('img')
-    stopSharingScreen = shareOneScreen(firstImage?.currentSrc || firstImage?.src)
+  let stopHydra: (() => void) | undefined
+  let unmounted = false
+  onMounted(async () => {
+    const { setUpHydra } = await import('~/logics/hydra-code')
+    if (!unmounted)
+      stopHydra = setUpHydra(content.value!, { codeBlocks: Boolean(frontmatter.hydra) })
   })
-  onUnmounted(() => stopSharingScreen?.())
-}
-
-if (frontmatter.hydra) {
-  useScriptTag(HYDRA_ARRAYS_URL, () => {}, { async: true })
-
-  const hydraObservers: IntersectionObserver[] = []
-  const hydraListeners: [Element, string, EventListener][] = []
-
   onUnmounted(() => {
-    hydraObservers.forEach(observer => observer.disconnect())
-    hydraListeners.forEach(([el, event, listener]) => el.removeEventListener(event, listener))
+    unmounted = true
+    stopHydra?.()
   })
-
-  useScriptTag('https://unpkg.com/hydra-synth', () => {
-    console.log('hydra-synth loaded')
-    const hydraCanvas = document.createElement('canvas')
-    const width = 512
-    const height = width
-    hydraCanvas.width = width
-    hydraCanvas.height = height
-    hydraCanvas.id = 'hydraCanvas'
-    hydraCanvas.classList.add('rounded-md')
-
-    const codeBlocks = document.querySelectorAll('pre:has(.language-javascript)')
-
-    // A sketch reads the room through the audio object `a`, which hydra only
-    // builds when detectAudio is on. Reading the page once tells us whether any
-    // sketch here needs it, so a page without one never asks for a microphone.
-    const pageNeedsAudio = [...codeBlocks].some(preEl => AUDIO_PATTERN.test(preEl.textContent!))
-
-    // Scrolling a block into view starts it, and so does clicking it. Both
-    // arrive together when the reader clicks a block that has just come into
-    // view, which started the sketch twice and asked for the screen twice. One
-    // sketch runs at a time on the one canvas, so the block that holds it is
-    // the whole state needed to tell a restart from a repeat.
-    let runningBlock: Element | null = null
-
-    codeBlocks.forEach((preEl) => {
-      preEl.classList.add('grid', 'grid-cols-1', 'grid-rows-1', 'relative', 'aspect-square', 'children:rounded-md')
-      const codeEl = preEl.firstChild as HTMLElement
-      codeEl.classList.add('row-start-1', 'col-start-1', 'z-1', 'hover:cursor-pointer')
-
-      const placeholder = document.createElement('div')
-      placeholder.classList.add('hydracontainer', 'row-start-1', 'col-start-1', 'z-0', 'sticky', 'top-0')
-      preEl.insertAdjacentElement('beforeend', placeholder)
-
-      const linkEl = document.createElement('a')
-      linkEl.href = `https://hydra.ojack.xyz/?code=${btoa(encodeURIComponent(codeEl.textContent!))}`
-      linkEl.target = '_blank'
-      linkEl.textContent = 'open in hydra'
-      linkEl.classList.add('artwork-link', 'z-2', 'text-right', 'color-white!', 'rounded-tl-0', 'rounded-tr-0')
-      preEl.children[1].insertAdjacentElement('afterend', linkEl)
-
-      const handleFocus = () => {
-        if (runningBlock === preEl)
-          return
-        runningBlock = preEl
-
-        // Calculate square size based on container
-        const containerRect = placeholder.getBoundingClientRect()
-        const size = containerRect.width;
-        (preEl.children[0] as HTMLElement).style.height = `${size}px`
-
-        // Update canvas dimensions
-        hydraCanvas.width = size
-        hydraCanvas.height = size
-
-        // The canvas goes in first. With detectAudio on, hydra hangs its
-        // frequency display on canvas.parentNode, and a canvas that is still
-        // detached has none, so building the synth first throws there.
-        placeholder.appendChild(hydraCanvas)
-
-        // The synth is built for its side effects: it puts osc, hush and the
-        // rest on the window, which is the scope the sketch below is run in.
-        // @ts-ignore - hydra global
-        void new Hydra({
-          canvas: hydraCanvas,
-          detectAudio: pageNeedsAudio,
-          enableStreamCapture: false,
-          width: size,
-          height: size,
-        })
-
-        // @ts-ignore - hydra global
-        hush()
-        void loadSketchScripts(codeEl.textContent!).then(() => {
-          setTimeout(() => {
-            // Indirect eval runs the sketch in global, non-strict scope. A direct eval
-            // would inherit this module's strict mode, where a Hydra sketch that opens
-            // with a bare assignment such as `bpm = 120` throws instead of running.
-            const runSketch = eval
-            runSketch(codeEl.textContent!)
-          }, 20)
-        })
-        // make text semi transparent
-        codeEl.classList.add('op-80')
-        // add black background
-        placeholder.classList.add('bg-black!')
-      }
-      const handleFocusOut = () => {
-        codeEl.classList.remove('op-80')
-        placeholder.classList.remove('bg-black!')
-      }
-      preEl.addEventListener('focus', handleFocus)
-      preEl.addEventListener('focusout', handleFocusOut)
-      hydraListeners.push([preEl, 'focus', handleFocus], [preEl, 'focusout', handleFocusOut])
-
-      // A sketch that captures the screen has to start from a real click. The
-      // event below is synthetic, it carries no user activation, and the
-      // browser rejects getDisplayMedia without one. Starting such a sketch
-      // here would only spend its first run on a rejection. A sketch that
-      // listens to the room waits for the same click, so the microphone is
-      // asked for at the moment the reader starts it, not while scrolling by.
-      const needsUserGesture = codeEl.textContent!.includes('initScreen')
-        || AUDIO_PATTERN.test(codeEl.textContent!)
-
-      const observer = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting === true) {
-          if (!needsUserGesture)
-            preEl.dispatchEvent(new Event('focus'))
-        }
-        else {
-          preEl.dispatchEvent(new Event('focusout'))
-        }
-      }, { threshold: [1], rootMargin: '0% 100% 0% 100%' })
-      observer.observe(preEl)
-      hydraObservers.push(observer)
-    })
-  }, { async: true, defer: true })
 }
 </script>
 

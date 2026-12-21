@@ -16,6 +16,10 @@ const screenWatchers = new Set<(stream: MediaStream) => void>()
  */
 export function shareOneScreen(fallbackImageUrl?: string) {
   stillFrameUrl = fallbackImageUrl
+  // The page loads this after its background may already follow the screen,
+  // so a watcher that came first gets the still now.
+  if (!screenStream?.active)
+    screenWatchers.forEach(sendStillFrame)
 
   if (!originalGetDisplayMedia && navigator.mediaDevices?.getDisplayMedia) {
     originalGetDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices)
@@ -74,18 +78,22 @@ export function shareOneScreen(fallbackImageUrl?: string) {
 export function followSharedScreen(callback: (stream: MediaStream) => void) {
   screenWatchers.add(callback)
 
-  if (screenStream?.active) {
+  if (screenStream?.active)
     callback(screenStream)
-  }
-  else if (stillFrameUrl) {
-    void streamFromImage(stillFrameUrl).then((stream) => {
-      // The reader can pick a screen while the still is still being painted.
-      if (stream && !screenStream?.active)
-        callback(stream)
-    })
-  }
+  else
+    sendStillFrame(callback)
 
   return () => screenWatchers.delete(callback)
+}
+
+function sendStillFrame(callback: (stream: MediaStream) => void) {
+  if (!stillFrameUrl)
+    return
+  void streamFromImage(stillFrameUrl).then((stream) => {
+    // The reader can pick a screen while the still is still being painted.
+    if (stream && !screenStream?.active)
+      callback(stream)
+  })
 }
 
 /** Paints the image on a canvas and captures that, so it reads as a video source. */
