@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { formatDate } from '~/logics'
 import { cutLetters } from '~/logics/hand-set'
 import { usePageViews } from '~/composables/usePageViews'
@@ -25,8 +25,6 @@ const href = computed(() =>
       : `/projects/${props.item.link!.replace('./projects/', '').replace('./', '')}`,
 )
 
-const isHovering = ref(false)
-
 const titleLetters = computed(() => cutLetters(props.item.name))
 
 // isExternal already covers a missing link and a bare ".", so anything left is
@@ -41,16 +39,14 @@ onMounted(fetchViewCount)
 <template>
   <div
     class="group"
-    @mouseenter="isHovering = true"
-    @mouseleave="isHovering = false; emit('hover', null)"
+    @mouseleave="emit('hover', null)"
   >
     <component
       :is="isExternal ? 'a' : 'RouterLink'"
       v-bind="isExternal
         ? (item.link && item.link !== '.' ? { href, target: '_blank', rel: 'noopener noreferrer' } : {})
         : { to: href }"
-      class="item block mb-2 mt-2 no-underline font-normal"
-      :class="isHovering ? 'op100!' : ''"
+      class="item block mb-2 mt-2 no-underline font-normal group-hover:op100!"
     >
       <li class="relative isolate flex flex-wrap gap-2 md:items-center">
         <div class="title font-serif text-lg leading-1.2em flex gap-2 wrap">
