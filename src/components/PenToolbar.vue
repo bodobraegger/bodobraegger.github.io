@@ -254,7 +254,6 @@ onUnmounted(() => {
 
 .pen-toolbar-pens.scrollable {
   mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
 }
 
 /* The eraser and the actions stay out of the scroll, so a thumb always finds
