@@ -149,7 +149,7 @@ function toggleBit(index: number) {
         v-for="(bit, index) in bits"
         :key="index"
         type="button"
-        class="study-bit randomness-bit"
+        class="study-bit randomness-bit is-editable"
         :class="{ 'is-odd-run': runIndices[index] % 2 === 1 }"
         :aria-label="`bit ${index}: ${bit}`"
         @click="toggleBit(index)"
@@ -202,19 +202,11 @@ function toggleBit(index: number) {
 <style scoped>
 .study-bit.randomness-bit {
   height: 1.7rem;
-  padding: 0;
-  font: inherit;
   font-size: 0.75rem;
-  background: transparent;
-  cursor: pointer;
 
   &.is-odd-run {
     background: var(--study-mark);
     color: var(--study-accent);
-  }
-
-  &:hover {
-    border-color: var(--fg-muted);
   }
 }
 

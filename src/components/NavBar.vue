@@ -88,7 +88,8 @@ button {
     color: var(--fg-deeper);
   }
   &.router-link-active,
-  &.router-link-exact-active {
+  &.router-link-exact-active,
+  &[aria-pressed='true'] {
     opacity: 1;
     border: 1px solid var(--fg-deeper);
   }

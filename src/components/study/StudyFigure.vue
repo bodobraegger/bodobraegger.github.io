@@ -81,33 +81,14 @@ watch(windowWidth, () => reservedHeight.value = 0)
 .study-button {
   min-height: 2.5rem;
   padding: 0.35rem 0.8rem;
-  border: 1px dashed var(--fg);
   font-family: var(--fonts-semimono);
   font-variation-settings: var(--axis-semimono);
-  color: var(--fg);
-  background: transparent;
-  cursor: pointer;
-  opacity: 0.8;
-  transition:
-    opacity 0.4s,
-    border-color 0.4s;
+}
 
-  &:hover:not(:disabled) {
-    opacity: 1;
-    border: 1px solid var(--fg-deeper);
-    color: var(--fg-deeper);
-  }
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
-  &[aria-pressed='true'] {
-    opacity: 1;
-    border-style: solid;
-    color: var(--fg-deeper);
-  }
+/* No hover either, so the border of a disabled button stays dashed. */
+.study-figure button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
 }
 
 /* Alternatives that take turns stay in the flow on top of each other. A
@@ -199,13 +180,17 @@ watch(windowWidth, () => reservedHeight.value = 0)
   margin-right: var(--study-byte-gap);
 }
 
-/* A bit that a tap flips. */
-.study-bit.is-editable {
-  cursor: pointer;
+/* A bit that a tap flips. :where() keeps the colours of .is-marked and
+   .is-alert above this rule. */
+.study-bit:where(.is-editable) {
+  padding: 0;
   border-style: dashed;
   border-color: var(--fg-muted);
-  background: transparent;
-  font: inherit;
+
+  &.is-marked,
+  &.is-alert {
+    border-style: solid;
+  }
 }
 
 .study-bit.is-marked,

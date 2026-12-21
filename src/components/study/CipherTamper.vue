@@ -255,7 +255,7 @@ onMounted(() => {
                 v-for="(bit, position) in toBinary(state.received[state.selectedByte ?? 0], BITS_PER_BYTE)"
                 :key="position"
                 type="button"
-                class="study-bit tamper-bit"
+                class="study-bit tamper-bit is-editable"
                 :class="{ 'is-alert': isBitChanged(state, state.selectedByte ?? 0, position) }"
                 :aria-label="`bit ${position}: ${bit}`"
                 @click="flipBit(mode, state.selectedByte ?? 0, 0x80 >> position)"
@@ -348,16 +348,8 @@ onMounted(() => {
 
 .tamper-byte {
   min-height: 1.9rem;
-  border: 1px solid var(--c-border-soft);
   font-family: var(--fonts-mono);
   font-size: 0.75rem;
-  color: var(--fg);
-  background: transparent;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--fg-muted);
-  }
 
   &.is-changed {
     background: var(--study-alert-mark);
@@ -380,11 +372,6 @@ onMounted(() => {
 .study-bit.tamper-bit {
   width: 2rem;
   height: 2.2rem;
-  font: inherit;
-  background: transparent;
-  cursor: pointer;
-  border-color: var(--fg-muted);
-  border-style: dashed;
 }
 
 .tamper-text {

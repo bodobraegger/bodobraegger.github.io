@@ -216,21 +216,6 @@ onMounted(async () => {
   font-size: 0.72rem;
 }
 
-.study-bit.is-editable {
-  padding: 0;
-  font-family: inherit;
-  background-color: transparent;
-  cursor: pointer;
-  border-style: dashed;
-  border-color: var(--c-border);
-
-  &.is-marked {
-    background: var(--study-mark);
-    border-color: var(--study-accent);
-    border-style: solid;
-  }
-}
-
 .avalanche-ascii {
   white-space: pre;
 }
