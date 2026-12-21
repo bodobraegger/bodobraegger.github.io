@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { PenEntry } from '../logics/pens'
 import { usesPenGlyph } from '../logics/pens'
 import PenGlyph from './PenGlyph.vue'
@@ -20,7 +20,6 @@ const emit = defineEmits<{
 
 const settingsOpen = ref(false)
 const penRow = ref<HTMLElement>()
-const scrollable = ref(false)
 
 const activePen = computed(() => props.pens.find(pen => pen.id === props.activeId) ?? null)
 
@@ -57,23 +56,6 @@ watch(() => props.open, (open) => {
 function select(pen: PenEntry) {
   emit('select', pen.id)
 }
-
-/** The edge only fades out while there is something more to scroll to. */
-function measure() {
-  const row = penRow.value
-  scrollable.value = !!row && row.scrollWidth - row.clientWidth > 1
-}
-
-watch(() => [props.open, props.pens.length], () => nextTick(measure), { immediate: true })
-
-onMounted(() => {
-  nextTick(measure)
-  window.addEventListener('resize', measure)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', measure)
-})
 </script>
 
 <template>
@@ -114,7 +96,7 @@ onUnmounted(() => {
       </div>
 
       <div class="pen-panel pen-toolbar-bar">
-        <div ref="penRow" class="pen-toolbar-pens" :class="{ scrollable }">
+        <div ref="penRow" class="pen-toolbar-pens">
           <button
             v-for="pen in drawingPens"
             :key="pen.id"
@@ -244,8 +226,20 @@ onUnmounted(() => {
   scrollbar-width: none;
 }
 
-.pen-toolbar-pens.scrollable {
-  mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+/* The edge only fades out while the row overflows: a scroll timeline is
+   inactive while there is nothing to scroll, and then the mask does not apply. */
+@supports (animation-timeline: scroll()) {
+  .pen-toolbar-pens {
+    animation: pen-row-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes pen-row-fade {
+  from,
+  to {
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+  }
 }
 
 /* The eraser and the actions stay out of the scroll, so a thumb always finds
