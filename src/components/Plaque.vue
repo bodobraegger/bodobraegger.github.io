@@ -329,6 +329,12 @@ onUnmounted(() => drifts.forEach(drift => drift.cancel()))
     transform: scaleX(var(--plaque-stretch, 1));
     transform-origin: left;
   }
+
+  /* The tops of the capitals meet the right edge of the column, in line with
+     the last button of the header */
+  .headline {
+    text-box: trim-start cap alphabetic;
+  }
 }
 
 .masthead {
