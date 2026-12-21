@@ -301,8 +301,9 @@ h6 {
 }
 
 /* The pen toolbar and the chat take the same corner: the chat steps aside while
-   the pens are out, and the pens while the chat is open. */
-html.pens-open .chat-widget,
-html.chat-open .pen-toolbar {
+   the pens are out, and the pens while the chat is open. The bar of the pens
+   only renders while they are out. */
+html:has(.pen-toolbar-bar) .chat-widget,
+html:has(.chat-widget.open) .pen-toolbar {
   display: none !important;
 }

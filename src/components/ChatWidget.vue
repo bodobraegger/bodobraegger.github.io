@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
   CHAT_BODY_MAX_LENGTH,
   CHAT_EDIT_WINDOW_MS,
@@ -154,10 +154,6 @@ function focusInput(event: MouseEvent) {
     inputEl.value?.focus()
 }
 
-// The pen toolbar takes the same corner, so it steps aside while the chat is
-// open, as the chat does while the pens are out (see pens-open in main.css).
-watch(open, isOpen => document.documentElement.classList.toggle('chat-open', isOpen))
-
 async function loadEarlier() {
   const oldest = messages.value[0]
   if (!oldest || loadingEarlier.value)
@@ -310,7 +306,6 @@ onMounted(async () => {
 onUnmounted(() => {
   clearInterval(clock)
   unsubscribe?.()
-  document.documentElement.classList.remove('chat-open')
 })
 </script>
 

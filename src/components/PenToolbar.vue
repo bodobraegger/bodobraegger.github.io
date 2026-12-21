@@ -52,9 +52,6 @@ watch(() => props.activeId, () => {
 watch(() => props.open, (open) => {
   if (!open)
     settingsOpen.value = false
-  // The toolbar takes the corner of the chat, so the chat steps aside while
-  // the pens are out (see .chat-widget in ChatWidget.vue).
-  document.documentElement.classList.toggle('pens-open', open)
 })
 
 function select(pen: PenEntry) {
@@ -76,7 +73,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('resize', measure)
-  document.documentElement.classList.remove('pens-open')
 })
 </script>
 
