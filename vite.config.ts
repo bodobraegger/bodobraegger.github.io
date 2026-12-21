@@ -144,6 +144,9 @@ export default defineConfig(({ mode }) => ({
     Pages({
       extensions: ['vue', 'md'],
       dirs: 'pages',
+      // The home page, too, loads as a chunk of its own instead of in the app
+      // chunk of every page. vite-ssg preloads it on the home page.
+      importMode: 'async',
       extendRoute(route) {
         const path = resolve(__dirname, route.component.slice(1))
 
