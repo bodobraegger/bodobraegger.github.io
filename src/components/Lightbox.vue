@@ -17,7 +17,6 @@ const COPIED_CLASSES = ['invertable-dark', 'invertable-white']
 
 const lightboxImage = ref<HTMLImageElement>()
 const natural = reactive({ width: 0, height: 0 })
-const { width: windowWidth, height: windowHeight } = useWindowSize()
 const zoom = ref(1)
 const offset = reactive({ x: 0, y: 0 })
 let drag: { x: number, y: number, moved: boolean } | undefined
@@ -30,13 +29,11 @@ function fullSource(image: HTMLImageElement) {
 
 const lightboxSource = computed(() => imageModel.value ? fullSource(imageModel.value) : '')
 
-const fitScale = computed(() => natural.width
-  ? Math.min(FIT_SHARE * windowWidth.value / natural.width, FIT_SHARE * windowHeight.value / natural.height)
-  : 0)
-const imageStyle = computed(() => fitScale.value
+// The browser fits the image to the viewport, so no resize listener is needed.
+const imageStyle = computed(() => natural.width
   ? {
-      'width': `${natural.width * fitScale.value}px`,
-      'height': `${natural.height * fitScale.value}px`,
+      'aspectRatio': `${natural.width} / ${natural.height}`,
+      'width': `min(${FIT_SHARE * 100}vw, ${FIT_SHARE * 100 * natural.width / natural.height}dvh)`,
       'transform': `translate(${offset.x}px, ${offset.y}px) scale(${zoom.value})`,
       '--film-grain-mask': `url(${JSON.stringify(lightboxSource.value)})`,
     }
