@@ -194,8 +194,8 @@ onKeyStroke('ArrowRight', (e) => {
       @pointerup="endDrag"
       @pointercancel="endDrag"
     >
-      <button v-if="images.length > 1" class="lightbox prev text-right cursor-w-resize h-full absolute top-0 left-0 min-w-6vw lg:flex-grow-1 lg:min-w-8vw lg:pr-2">
-        <span class="prev  i-bi:arrow-left w-7 h-7 bg-transparent backdrop-invert font-mono text-xl"><-</span>
+      <button v-if="images.length > 1" aria-label="Previous image" class="lightbox prev text-right cursor-w-resize h-full absolute top-0 left-0 min-w-6vw lg:flex-grow-1 lg:min-w-8vw lg:pr-2">
+        <span class="lightbox-arrow -scale-x-100" />
       </button>
       <figure class="m-auto max-w-100vw lg:max-w-84vw">
         <div class="relative m-auto" :style="imageStyle">
@@ -216,8 +216,8 @@ onKeyStroke('ArrowRight', (e) => {
           {{ imageModel.alt }}
         </figcaption>
       </figure>
-      <button v-if="images.length > 1" class="lightbox next  text-left cursor-e-resize h-full absolute top-0 right-0 min-w-6vw lg:flex-grow-1 lg:min-w-8vw lg:pl-2 ">
-        <span class="next  w-7 h-7 bg-transparent backdrop-invert font-mono text-xl i-bi:arrow-right">-></span>
+      <button v-if="images.length > 1" aria-label="Next image" class="lightbox next  text-left cursor-e-resize h-full absolute top-0 right-0 min-w-6vw lg:flex-grow-1 lg:min-w-8vw lg:pl-2 ">
+        <span class="lightbox-arrow" />
       </button>
     </div>
   </template>
@@ -226,11 +226,17 @@ onKeyStroke('ArrowRight', (e) => {
 <style lang="css" scoped>
 button.lightbox {
   border: none !important;
-  span {
-    border: 1px dashed var(--fg-deep);
-    &:hover {
-      border: 1px solid var(--fg-deeper);
-    }
-  }
+  /* Below 1, the button would hide the page from the invert of the arrow. */
+  opacity: 1;
+}
+
+/* The arrow inverts what lies behind it, cut to the shape of the line. */
+.lightbox-arrow {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1.75rem;
+  backdrop-filter: invert(1);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h17M14 6l6 6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 </style>
