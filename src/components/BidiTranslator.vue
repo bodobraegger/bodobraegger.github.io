@@ -251,16 +251,12 @@ onUnmounted(() => {
 .lang-select {
   flex: 1;
   min-width: 0;
-  border: 1px dashed var(--fg-deep);
-  opacity: 0.7;
-  cursor: pointer;
-  background: transparent;
 }
 
-.lang-select:hover,
+/* A field in use looks like one under the pointer. */
 .lang-select:focus {
   opacity: 1;
-  border-color: var(--fg-deeper);
+  border-style: solid;
   outline: none;
 }
 
@@ -316,7 +312,6 @@ onUnmounted(() => {
   width: 100%;
   min-height: 350px;
   padding: 0.75rem 0.75rem 1rem;
-  background: transparent;
   border: 1px dashed var(--fg-deep);
   border-radius: 0;
   opacity: 0.7;
@@ -327,6 +322,8 @@ onUnmounted(() => {
   transition: border-style 0.2s;
 }
 
+/* The field stays dashed under the pointer and in use: a solid border is the
+   "copied" signal of .text-panel.copied. */
 .text-input:hover,
 .text-input:focus {
   opacity: 1;
@@ -358,28 +355,15 @@ onUnmounted(() => {
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
-  opacity: 0.5;
-  cursor: pointer;
   font-size: 1.5rem;
   line-height: 1;
   padding: 0.25rem 0.5rem;
-  transition: opacity 0.2s;
   z-index: 1;
   mix-blend-mode: difference;
 }
 
-.clear-btn:hover {
-  opacity: 1;
-}
-
 .copy-btn {
-  opacity: 0.7;
-  cursor: pointer;
   padding: 0.25rem 0.5rem;
-}
-
-.copy-btn:hover {
-  opacity: 1;
 }
 
 @media (max-width: 768px) {

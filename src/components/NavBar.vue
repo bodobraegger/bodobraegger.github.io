@@ -72,8 +72,11 @@ function isSectionActive(section: string) {
   }
 }
 
+/* The control of the whole site. The Bidi language select joins it, because a
+   select is no button; :where() lets its own rules win. */
 a,
-button {
+button,
+:where(.lang-select) {
   cursor: pointer;
   text-decoration: none;
   color: var(--fg);
