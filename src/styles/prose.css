@@ -522,13 +522,13 @@ a.item:hover {
 }
 
 *:hover > .table-of-contents > .table-of-contents-anchor,
-.toc-always-on .table-of-contents > .table-of-contents-anchor {
+html:has(.category-chip:hover) .table-of-contents > .table-of-contents-anchor {
   --uno: text-inherit;
   transition-delay: 0s;
 }
 
 *:hover > .table-of-contents > ul,
-.toc-always-on .table-of-contents > ul {
+html:has(.category-chip:hover) .table-of-contents > ul {
   opacity: 0.75;
   transition-delay: 0s;
 }

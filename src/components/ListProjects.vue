@@ -28,7 +28,7 @@ function toggleCategory(key: string | null) {
 }
 
 // Clearing is delayed so mouse travel between category links (and the gaps
-// between them) does not flicker the chip highlights and the toc reveal
+// between them) does not flicker the chip highlights
 let hoverClearTimer: ReturnType<typeof setTimeout> | undefined
 function setHoveredCategory(category: string | null) {
   clearTimeout(hoverClearTimer)
@@ -38,13 +38,8 @@ function setHoveredCategory(category: string | null) {
     hoveredCategory.value = category
 }
 
-watch(hoveredCategory, (val) => {
-  document.documentElement.classList.toggle('toc-always-on', !!val)
-})
-
 onUnmounted(() => {
   clearTimeout(hoverClearTimer)
-  document.documentElement.classList.remove('toc-always-on')
 })
 
 // A project dated without a timezone is dated where it was made, so its year

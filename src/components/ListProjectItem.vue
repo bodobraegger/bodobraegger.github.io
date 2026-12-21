@@ -64,7 +64,7 @@ onMounted(fetchViewCount)
             <span v-if="pagePath" class="op80 ws-nowrap transition-opacity duration-500 tabular-nums min-w-[4ch] text-right" :class="viewCount === null ? 'opacity-0' : 'opacity-100'">✶ {{ viewCount }}</span>
             <span
               v-if="category"
-              class="align-middle flex-none not-italic font-normal font-mono text-xs border border-current border-dashed px-px my-auto cursor-pointer transition-opacity"
+              class="category-chip align-middle flex-none not-italic font-normal font-mono text-xs border border-current border-dashed px-px my-auto cursor-pointer transition-opacity"
               :class="activeCategory === category || hoveredCategory === category ? 'op100 border-solid' : 'op60 hover:op100 hover:border-solid'"
               @mouseenter="emit('hover', category ?? null)"
               @mouseleave.stop="emit('hover', null)"
