@@ -67,7 +67,6 @@ html.fonts-ready body {
 
 html {
   background-color: var(--c-bg);
-  filter: contrast(110%);
   overflow-x: hidden;
   overflow-y: scroll;
   scrollbar-gutter: stable both-edges;
