@@ -81,12 +81,8 @@ onMounted(() => {
     if (!el)
       return false
 
-    const rect = el.getBoundingClientRect()
-    const y = window.scrollY + rect.top - 40
-    window.scrollTo({
-      top: y,
-      behavior: 'smooth',
-    })
+    // The gap above the target is its scroll-margin-top, see main.css.
+    el.scrollIntoView({ behavior: 'smooth' })
     return true
   }
 
