@@ -279,10 +279,6 @@
     scrollbar-width: none;
     margin-top: 2em;
     margin-bottom: 2em;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
   }
 
   table {

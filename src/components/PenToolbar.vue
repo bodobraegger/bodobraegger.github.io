@@ -248,10 +248,6 @@ onUnmounted(() => {
   scrollbar-width: none;
 }
 
-.pen-toolbar-pens::-webkit-scrollbar {
-  display: none;
-}
-
 .pen-toolbar-pens.scrollable {
   mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
 }
