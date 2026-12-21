@@ -178,30 +178,6 @@ html {
   }
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 9999;
-}
-
-.dark {
-  &::view-transition-old(root) {
-    z-index: 9999;
-  }
-
-  &::view-transition-new(root) {
-    z-index: 1;
-  }
-}
-
 /* Every heading also wears a photocopy filter on top of its cut: a slow noise
    pushes the outlines about and a fine grain roughens their edges, so the
    letters keep their angles and lose their clean cut. */
