@@ -1,3 +1,5 @@
+// UnoCSS skips .ts files without this mark, and the classes below get no styles.
+// @unocss-include
 import { useScriptTag } from '@vueuse/core'
 import { HYDRA_SYNTH_URL } from '~/logics/hydra-background'
 import { isSharedScreen, shareOneScreen } from '~/logics/screen-share'
