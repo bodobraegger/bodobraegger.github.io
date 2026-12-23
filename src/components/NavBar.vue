@@ -72,32 +72,6 @@ function isSectionActive(section: string) {
   }
 }
 
-/* The control of the whole site. The Bidi language select joins it, because a
-   select is no button; :where() lets its own rules win. */
-a,
-button,
-:where(.lang-select) {
-  cursor: pointer;
-  text-decoration: none;
-  color: var(--fg);
-  transition: opacity 0.2s ease;
-  opacity: 0.9;
-  border: 1px dashed var(--fg-deep);
-  padding: 0 2px;
-
-  &:hover {
-    opacity: 1;
-    border: 1px solid var(--fg-deeper);
-    color: var(--fg-deeper);
-  }
-  &.router-link-active,
-  &.router-link-exact-active,
-  &[aria-pressed='true'] {
-    opacity: 1;
-    border: 1px solid var(--fg-deeper);
-  }
-}
-
 /* On .nav, not .header: Firefox drops the backdrop-filter of an element
    that also has an SVG filter */
 .nav {
