@@ -304,11 +304,10 @@ function handleWindowMouseUp(e: MouseEvent) {
 }
 
 function strokeTouchesRect(stroke: StrokeRow, minX: number, minY: number, maxX: number, maxY: number): boolean {
-  // A single dot has no segment to test
-  if (stroke.points.length === 1) {
-    const [point] = stroke.points
-    return point.x >= minX && point.x <= maxX && point.y >= minY && point.y <= maxY
-  }
+  // The segments below are only tested against the edges of the box, so a dot
+  // and a stroke inside it count here
+  if (stroke.points.some(point => point.x >= minX && point.x <= maxX && point.y >= minY && point.y <= maxY))
+    return true
 
   for (let i = 0; i < stroke.points.length - 1; i++) {
     const p1 = stroke.points[i]
