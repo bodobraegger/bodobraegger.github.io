@@ -2,8 +2,9 @@
    frame, the header with its controls, the sign-in form, the confirm dialog
    and the table. */
 
-/* Hide the page footer and page scrollbar behind the fullscreen admin view */
-main > div:last-child {
+/* Hide the "cd .." line and the page scrollbar behind the fullscreen admin view.
+   The stylesheet stays loaded after the view is left, so both rules ask for it. */
+main:has(.admin-container) > div:last-child {
   display: none;
 }
 
@@ -72,6 +73,7 @@ html:has(.admin-container) {
 .admin-container select:hover,
 .admin-container button:hover:not(:disabled) {
   opacity: 1;
+  border-style: solid;
 }
 
 .admin-container button:disabled {
