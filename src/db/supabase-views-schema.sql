@@ -26,30 +26,31 @@ CREATE POLICY "Allow public read access"
   FOR SELECT
   USING (true);
 
--- Policy to allow anyone to increment view counts
-CREATE POLICY "Allow public insert/update"
-  ON public.page_views
-  FOR ALL
-  USING (true)
-  WITH CHECK (true);
+-- Only the function below writes the counts
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.page_views FROM anon, authenticated;
 
 -- Function to increment view count
-CREATE OR REPLACE FUNCTION increment_page_view(path TEXT)
+CREATE OR REPLACE FUNCTION public.increment_page_view(path TEXT)
 RETURNS INTEGER
 LANGUAGE plpgsql
-SECURITY DEFINER -- Run with the permissions of the function owner
+SECURITY DEFINER
+SET search_path = ''
 AS $$
 DECLARE
   current_count INTEGER;
 BEGIN
-  INSERT INTO public.page_views (page_path, view_count, last_viewed_at)
+  IF path IS NULL OR char_length(path) NOT BETWEEN 1 AND 300 THEN
+    RAISE EXCEPTION 'invalid_path' USING ERRCODE = 'P0001';
+  END IF;
+
+  INSERT INTO public.page_views AS views (page_path, view_count, last_viewed_at)
   VALUES (path, 1, NOW())
   ON CONFLICT (page_path)
   DO UPDATE SET
-    view_count = page_views.view_count + 1,
+    view_count = views.view_count + 1,
     last_viewed_at = NOW()
-  RETURNING view_count INTO current_count;
-  
+  RETURNING views.view_count INTO current_count;
+
   RETURN current_count;
 END;
 $$;

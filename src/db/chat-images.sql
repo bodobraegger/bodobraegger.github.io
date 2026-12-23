@@ -33,7 +33,7 @@ CREATE POLICY "chat images upload" ON storage.objects
 
 CREATE POLICY "chat images admin delete" ON storage.objects
   FOR DELETE TO authenticated
-  USING (bucket_id = 'chat-images');
+  USING (bucket_id = 'chat-images' AND (SELECT auth.uid()) = '269bc314-394c-4f4f-8013-7443f0dff615');
 
 -- Function
 -- ============================================================

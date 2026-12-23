@@ -171,7 +171,7 @@ Access:
 - `INSERT`: nobody directly. `REVOKE INSERT ON public.chat_messages FROM anon,
 authenticated`. The only way in is the function below.
 - `UPDATE`: nobody directly. Only `set_chat_name` below.
-- `DELETE`: `authenticated` only (your Supabase login, as for strokes).
+- `DELETE`: the owner only, by the id of your Supabase login, as for strokes.
 
 Function `post_chat_message(name TEXT, body TEXT) RETURNS public.chat_messages`,
 `SECURITY DEFINER`, `search_path = public`:

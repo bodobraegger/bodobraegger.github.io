@@ -21,11 +21,12 @@ CREATE POLICY "Allow anon delete own strokes" ON public.strokes
     user_id = current_setting('request.headers', true)::json->>'x-user-id'
   );
 
--- Step 4b: Create policy for authenticated users - can delete any stroke
-CREATE POLICY "Allow authenticated delete all strokes" ON public.strokes
+-- Step 4b: Create policy for the owner - can delete any stroke. Anyone can sign
+-- up, so the role alone does not identify the owner.
+CREATE POLICY "Allow owner delete" ON public.strokes
   FOR DELETE 
   TO authenticated
-  USING (true);
+  USING ((SELECT auth.uid()) = '269bc314-394c-4f4f-8013-7443f0dff615');
 
 -- Alternative simpler approach (if you trust client-side user_id):
 -- This just checks if the user_id in the database matches what they claim

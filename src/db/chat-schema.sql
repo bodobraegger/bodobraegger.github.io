@@ -19,15 +19,17 @@ ALTER TABLE public.chat_messages ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Allow public read" ON public.chat_messages;
 DROP POLICY IF EXISTS "Allow authenticated delete" ON public.chat_messages;
+DROP POLICY IF EXISTS "Allow owner delete" ON public.chat_messages;
 
 CREATE POLICY "Allow public read" ON public.chat_messages
   FOR SELECT USING (true);
 
--- Deletion is an admin page action, so only a Supabase login can do it.
-CREATE POLICY "Allow authenticated delete" ON public.chat_messages
+-- Deletion is an admin page action. Anyone can sign up, so the policy asks for
+-- the owner's id.
+CREATE POLICY "Allow owner delete" ON public.chat_messages
   FOR DELETE
   TO authenticated
-  USING (true);
+  USING ((SELECT auth.uid()) = '269bc314-394c-4f4f-8013-7443f0dff615');
 
 -- No INSERT or UPDATE policy: those columns only change through the
 -- SECURITY DEFINER functions below, which bypass RLS.
