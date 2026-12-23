@@ -242,8 +242,11 @@ async function remove(message: ChatMessage) {
 }
 
 async function send(image?: string) {
-  const body = draftBody.value.trim()
-  const target = editing.value
+  // An image is always a new message. The text of an open edit is not part of
+  // it and stays in the input.
+  const keepsEdit = Boolean(image && editing.value)
+  const body = keepsEdit ? '' : draftBody.value.trim()
+  const target = keepsEdit ? null : editing.value
   if ((!body && !image && !target?.image) || sending.value)
     return
   sending.value = true
@@ -255,7 +258,8 @@ async function send(image?: string) {
     else {
       await postMessage(getChatName(), body, image)
     }
-    draftBody.value = ''
+    if (!keepsEdit)
+      draftBody.value = ''
     if (!target && !hasChosenChatName())
       offerName('')
   }
