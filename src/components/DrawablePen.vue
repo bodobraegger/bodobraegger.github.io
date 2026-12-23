@@ -199,6 +199,9 @@ function sizeCanvas(canvas: HTMLCanvasElement) {
   canvas.height = Math.round(height * ratio)
   canvas.style.width = `${width}px`
   canvas.style.height = `${height}px`
+  // A wide window centers the page, and the canvas sits in the page, while the
+  // points count from the left edge of the window.
+  canvas.style.left = `${-((canvas.offsetParent as HTMLElement | null)?.offsetLeft ?? 0)}px`
   canvasData.height = height
   canvasData.top = bandTopFor(window.scrollY)
   placeBand(canvas)
