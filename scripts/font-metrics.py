@@ -20,6 +20,9 @@ from fontTools.ttLib import TTFont
 
 FONTS_DIR = Path(__file__).parent.parent / 'src' / 'assets' / 'fonts'
 
+# Bit 7 of fsSelection in the OS/2 table.
+USE_TYPO_METRICS = 1 << 7
+
 # Known metrics for universal system fonts (measured from canonical versions).
 # upem, typo_ascent, typo_descent (positive), typo_line_gap, cap_height
 # upem, typo_ascent, typo_descent (positive), typo_line_gap, cap_height,
@@ -37,12 +40,18 @@ def load(name: str) -> dict:
     os2 = tt['OS/2']
     upem = tt['head'].unitsPerEm
     glyphs = tt.getGlyphSet()
+    # Browsers read the hhea table unless the font asks for the typo metrics
+    if os2.fsSelection & USE_TYPO_METRICS:
+        asc, desc, gap = os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap
+    else:
+        hhea = tt['hhea']
+        asc, desc, gap = hhea.ascent, hhea.descent, hhea.lineGap
     return dict(
         upem=upem,
         cap=getattr(os2, 'sCapHeight', 0) or 0,
-        asc=os2.sTypoAscender,
-        desc=abs(os2.sTypoDescender),
-        gap=os2.sTypoLineGap,
+        asc=asc,
+        desc=abs(desc),
+        gap=gap,
         advance=glyphs[tt.getBestCmap()[ord('n')]].width,
     )
 
@@ -71,13 +80,12 @@ def fallback_block(family: str, src_locals: list[str], target: dict, system: dic
 
 def main():
     ogg      = load('Ogg-RegularItalic.woff2')
-    areal    = load('ABCArealVariable.woff2')
-    arealmono = load('ABCArealMonoVariable.woff2')
+    areal    = load('ABCArealSuperfamilyVariable.woff2')
     bradmono = load('BradfordMonoLL-Regular.woff2')
 
     print('/* ── Raw metrics ───────────────────────────────────────── */')
     for label, m in [('Ogg-RegularItalic', ogg), ('ABCAreal', areal),
-                     ('ABCArealMono', arealmono), ('BradfordMonoLL-Regular', bradmono)]:
+                     ('BradfordMonoLL-Regular', bradmono)]:
         upem = m['upem']
         print(f'   {label}: cap={m["cap"]/upem*100:.2f}%  asc={m["asc"]/upem*100:.2f}%  '
               f'desc={m["desc"]/upem*100:.2f}%  gap={m["gap"]/upem*100:.2f}%')
@@ -97,15 +105,9 @@ def main():
     ))
     print()
     print(fallback_block(
-        'ABCArealMonoFallback',
-        ['Courier New', 'CourierNewPSMT', 'Liberation Mono', 'Cousine'],
-        arealmono, SYSTEM['Courier New'], match='advance',
-    ))
-    print()
-    print(fallback_block(
         'BradfordMonoLLFallback',
         ['Courier New', 'CourierNewPSMT'],
-        bradmono, SYSTEM['Courier New'],
+        bradmono, SYSTEM['Courier New'], match='advance',
     ))
 
 
