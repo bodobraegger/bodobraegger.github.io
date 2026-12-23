@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useSelection } from '~/composables/useSelection'
 import { useSupabaseAuth } from '~/composables/useSupabaseAuth'
+import { fetchAllRows } from '~/lib/all-rows'
 import { getSupabase } from '~/lib/supabase'
-import { drawStroke } from '~/utils/canvas'
+import { drawStroke, isDrawable } from '~/utils/canvas'
 
 /** A row of public.strokes, as the admin reads and restores it. */
 interface StrokeRow {
@@ -62,17 +63,21 @@ async function loadCanvases() {
     return
   }
 
-  const { data, error: err } = await supabase
-    .from('strokes')
-    .select('canvas_id')
-
-  if (err) {
-    error.value = err.message
+  let rows: { canvas_id: string }[]
+  try {
+    rows = await fetchAllRows((from, to) => supabase
+      .from('strokes')
+      .select('canvas_id', { count: 'exact' })
+      .order('stroke_id', { ascending: true })
+      .range(from, to))
+  }
+  catch (e: any) {
+    error.value = e.message || 'Failed to load canvases'
     return
   }
 
   const counts = new Map<string, number>()
-  for (const row of data ?? [])
+  for (const row of rows)
     counts.set(row.canvas_id, (counts.get(row.canvas_id) ?? 0) + 1)
   canvasCounts.value = counts
 
@@ -81,7 +86,8 @@ async function loadCanvases() {
 }
 
 async function loadStrokes() {
-  if (!filterCanvas.value) {
+  const canvasId = filterCanvas.value
+  if (!canvasId) {
     strokes.value = []
     return
   }
@@ -96,16 +102,18 @@ async function loadStrokes() {
       return
     }
 
-    const { data, error: err } = await supabase
+    const rows = await fetchAllRows<StrokeRow, Error>((from, to) => supabase
       .from('strokes')
-      .select('*')
-      .eq('canvas_id', filterCanvas.value)
+      .select('*', { count: 'exact' })
+      .eq('canvas_id', canvasId)
       .order('created_at', { ascending: true })
+      .order('stroke_id', { ascending: true })
+      .range(from, to))
+    // Another canvas was chosen during the request
+    if (canvasId !== filterCanvas.value)
+      return
 
-    if (err)
-      throw err
-
-    strokes.value = data ?? []
+    strokes.value = rows.filter(isDrawable)
     await nextTick()
     setupCanvas()
   }
@@ -114,7 +122,8 @@ async function loadStrokes() {
     console.error('Load error:', e)
   }
   finally {
-    loading.value = false
+    if (canvasId === filterCanvas.value)
+      loading.value = false
   }
 }
 

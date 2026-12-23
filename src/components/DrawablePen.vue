@@ -2,10 +2,11 @@
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, toRef, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import type { RealtimeChannel } from '@supabase/supabase-js'
+import { fetchAllRows } from '../lib/all-rows'
 import { getUserId } from '../lib/page-views'
 import { getSupabase } from '../lib/supabase'
 import type { DrawableStroke, Stroke } from '../types/strokes'
-import { drawStroke } from '../utils/canvas'
+import { drawStroke, isDrawable } from '../utils/canvas'
 import { splitLanguageSuffix } from '../logics/languages'
 import type { PenEntry } from '../logics/pens'
 import { PEN_GLYPH_TIP, TOUCH_POINTER_QUERY, getPenRegistry, registerPen, unregisterPen, usesPenGlyph } from '../logics/pens'
@@ -395,6 +396,9 @@ onUnmounted(() => {
     canvasData.canvas.height = 0
     canvasData.canvas = null
     canvasData.ctx = null
+    // The channel closes with the page, so the next visit reads the strokes
+    // that others add or remove until then.
+    canvasData.supabaseLoaded = false
   }
 })
 
@@ -708,6 +712,8 @@ async function loadFromSupabase() {
   if (!effectiveCloudStorageId)
     return
 
+  const strokesBefore = new Set(allStrokes)
+
   const supabase = await getSupabase()
   if (!supabase)
     return
@@ -721,27 +727,30 @@ async function loadFromSupabase() {
   canvasData.canvas?.classList.add('loading')
 
   try {
-    // New schema: load all strokes for this canvas
-    const { data, error } = await supabase
+    const rows = await fetchAllRows((from, to) => supabase
       .from('strokes')
-      .select('stroke_id, points, color, width, eraser, user_id, created_at')
+      .select('stroke_id, points, color, width, eraser, user_id, created_at', { count: 'exact' })
       .eq('canvas_id', effectiveCloudStorageId)
       .order('created_at', { ascending: true })
+      .order('stroke_id', { ascending: true })
+      .range(from, to))
 
-    if (!error && data) {
-      allStrokes.length = 0
-      // Convert database rows to Stroke format
-      allStrokes.push(...data.map((row): Stroke => ({
-        id: row.stroke_id,
-        points: row.points,
-        color: row.color,
-        width: row.width,
-        eraser: row.eraser,
-        userId: row.user_id,
-        timestamp: new Date(row.created_at).getTime(),
-      })))
-      redrawAll()
-    }
+    // Strokes drawn or received during the request stay on top
+    const loadedIds = new Set(rows.map(row => row.stroke_id))
+    const strokesSince = allStrokes.filter(stroke => !strokesBefore.has(stroke) && !loadedIds.has(stroke.id))
+    // Convert database rows to Stroke format
+    const loadedStrokes = rows.map((row): Stroke => ({
+      id: row.stroke_id,
+      points: row.points,
+      color: row.color,
+      width: row.width,
+      eraser: row.eraser,
+      userId: row.user_id,
+      timestamp: new Date(row.created_at).getTime(),
+    }))
+    allStrokes.length = 0
+    allStrokes.push(...loadedStrokes.filter(isDrawable), ...strokesSince)
+    redrawAll()
   }
   catch (e) {
     console.error('Supabase load failed:', e)
@@ -769,7 +778,7 @@ async function setupSupabaseSync() {
   canvasData.channel = supabase
     .channel(`drawing:${effectiveCloudStorageId}:strokes`, { config: { broadcast: { self: false } } })
     .on('broadcast', { event: 'stroke_added' }, ({ payload }) => {
-      if (payload.stroke) {
+      if (isDrawable(payload.stroke)) {
         allStrokes.push(payload.stroke)
         drawOnTop(payload.stroke)
       }

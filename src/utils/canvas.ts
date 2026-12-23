@@ -1,5 +1,10 @@
 import type { DrawableStroke } from '../types/strokes'
 
+/** False for a stroke from outside that has no list of points, which drawStroke cannot draw. */
+export function isDrawable<T extends DrawableStroke>(stroke: T | null | undefined): stroke is T {
+  return Array.isArray(stroke?.points) && stroke.points.length > 0
+}
+
 export function drawStroke(
   ctx: CanvasRenderingContext2D,
   stroke: DrawableStroke,
