@@ -21,7 +21,6 @@ const langLeft = ref('pt-BR')
 const langRight = ref('en')
 const textLeft = ref('')
 const textRight = ref('')
-const isTranslating = ref(false)
 const lastTypedField = ref<'left' | 'right' | null>(null)
 const clipboardLeft = useClipboard({ copiedDuring: COPIED_FEEDBACK_MS })
 const clipboardRight = useClipboard({ copiedDuring: COPIED_FEEDBACK_MS })
@@ -52,22 +51,23 @@ async function translate(text: string, sourceLang: string, targetLang: string): 
   }
 }
 
-const translateLater = useDebounceFn(async (text: string, source: string, target: string, sourceField: 'left' | 'right') => {
-  if (isTranslating.value)
-    return
-  isTranslating.value = true
+// Counts every change of the texts and the languages, so that an answer to an
+// older text is dropped.
+let latestRequest = 0
 
+const translateLater = useDebounceFn(async (request: number, text: string, source: string, target: string, sourceField: 'left' | 'right') => {
   const translatedText = await translate(text, source, target)
+  if (request !== latestRequest)
+    return
 
   if (sourceField === 'left')
     textRight.value = translatedText
   else
     textLeft.value = translatedText
-
-  isTranslating.value = false
 }, DEBOUNCE_DELAY)
 
 function handleTranslation(source: string, target: string, sourceField: 'left' | 'right') {
+  const request = ++latestRequest
   const text = sourceField === 'left' ? textLeft.value : textRight.value
 
   if (!text.trim()) {
@@ -87,7 +87,7 @@ function handleTranslation(source: string, target: string, sourceField: 'left' |
     return
   }
 
-  translateLater(text, source, target, sourceField)
+  translateLater(request, text, source, target, sourceField)
 }
 
 function handleLeftInput() {
@@ -101,10 +101,12 @@ function handleRightInput() {
 }
 
 function clearLeft() {
+  latestRequest++
   textLeft.value = ''
 }
 
 function clearRight() {
+  latestRequest++
   textRight.value = ''
 }
 
