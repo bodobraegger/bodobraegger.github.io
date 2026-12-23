@@ -480,6 +480,21 @@ onUnmounted(() => {
   color: var(--fg-muted);
 }
 
+.chat-widget-close,
+.chat-widget-name-offer,
+.chat-widget-arrow,
+.chat-widget-count,
+.chat-widget-pick {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.chat-widget-close,
+.chat-widget-arrow {
+  justify-content: center;
+}
+
 .chat-widget-earlier:disabled {
   cursor: progress;
 }
@@ -491,9 +506,6 @@ onUnmounted(() => {
   top: 0;
   right: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: var(--chat-close-size);
   height: var(--chat-close-size);
   border-bottom: 1px dashed var(--fg);
@@ -575,10 +587,7 @@ html.dark .chat-widget-image {
 }
 
 .chat-widget-name-offer {
-  display: flex;
-  align-items: center;
   gap: 0.3rem;
-  flex: none;
   height: 21px;
   padding: 0 0.4rem;
   border-top: 1px dashed var(--fg);
@@ -610,10 +619,6 @@ html.dark .chat-widget-image {
 }
 
 .chat-widget-arrow {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   min-width: 21px;
   color: var(--fg);
   font-size: 0.7rem;
@@ -662,17 +667,11 @@ html.dark .chat-widget-image {
 }
 
 .chat-widget-count {
-  flex: none;
-  display: flex;
-  align-items: center;
   padding: 0 0.4rem;
   color: var(--fg-muted);
 }
 
 .chat-widget-pick {
-  flex: none;
-  display: flex;
-  align-items: center;
   padding: 0 0.2rem;
   color: var(--fg-muted);
   cursor: pointer;

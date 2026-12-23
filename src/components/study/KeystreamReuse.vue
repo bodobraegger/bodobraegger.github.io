@@ -211,7 +211,7 @@ function reset() {
         </div>
       </div>
 
-      <div class="reuse-bits">
+      <div class="flex flex-wrap gap-x-6 gap-y-[0.9rem]">
         <XorBitRows :rows="ciphertextBitRows" :first-byte-index="selectedColumn" />
         <XorBitRows :rows="plaintextBitRows" :first-byte-index="selectedColumn" />
       </div>
@@ -296,12 +296,6 @@ function reset() {
   border-bottom: 2px solid var(--fg-deeper);
   background: var(--c-border-soft);
   color: var(--fg-deeper);
-}
-
-.reuse-bits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.9rem 1.5rem;
 }
 
 .reuse-recovered {

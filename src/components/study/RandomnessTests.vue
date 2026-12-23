@@ -162,7 +162,7 @@ function toggleBit(index: number) {
       {{ text.size }}
     </p>
 
-    <div class="randomness-results">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-[0.9rem]">
       <section class="randomness-test">
         <strong>{{ text.frequency }}</strong>
         <span class="study-mono">{{ text.ones(frequency.ones, frequency.zeros) }}</span>
@@ -210,16 +210,6 @@ function toggleBit(index: number) {
   }
 }
 
-.randomness-results {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 .randomness-test {
   display: flex;
   flex-direction: column;
@@ -228,7 +218,7 @@ function toggleBit(index: number) {
   overflow-wrap: anywhere;
 }
 
-.randomness-results > .randomness-test {
+section.randomness-test {
   padding-top: 0.5rem;
   border-top: 1px dashed var(--c-border);
 }

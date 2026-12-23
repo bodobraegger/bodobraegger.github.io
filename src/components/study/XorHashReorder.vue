@@ -162,7 +162,7 @@ const outcome = computed(() => {
 
     <div class="cipher-field">
       <span>{{ text.blocks }} <span class="study-label">{{ text.editHint }}</span></span>
-      <div v-for="blockIndex in BLOCK_COUNT" :key="blockIndex" class="hash-block">
+      <div v-for="blockIndex in BLOCK_COUNT" :key="blockIndex" class="flex items-center gap-[0.6rem]">
         <span class="study-mono cipher-plain">{{ blockName(blockIndex - 1) }}</span>
         <span class="study-bits">
           <button
@@ -206,7 +206,8 @@ const outcome = computed(() => {
       </button>
     </div>
 
-    <div class="hash-panels">
+    <!-- Side by side, stacked on a phone -->
+    <div class="flex flex-wrap gap-x-8 gap-y-4">
       <div class="cipher-field">
         <span>{{ text.sent }}: {{ orderLabel(ORDERS[0]) }}</span>
         <XorBitRows :rows="sent.rows" binary-only />
@@ -225,18 +226,3 @@ const outcome = computed(() => {
     </p>
   </CipherFigure>
 </template>
-
-<style scoped>
-.hash-block {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-}
-
-/* Sent and received side by side, stacked on a phone. */
-.hash-panels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-}
-</style>

@@ -141,8 +141,8 @@ onMounted(async () => {
       </button>
     </div>
 
-    <div class="avalanche-grids">
-      <div class="avalanche-panel">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-[0.35rem]">
         <span class="study-label">{{ text.targets[target] }}</span>
         <div class="study-bit-grid">
           <button
@@ -162,7 +162,7 @@ onMounted(async () => {
         <span class="study-label">{{ text.inputFlipped(flippedInputCount) }}</span>
       </div>
 
-      <div class="avalanche-panel">
+      <div class="flex flex-col gap-[0.35rem]">
         <span class="study-label">{{ text.ciphertext }}</span>
         <div class="study-bit-grid">
           <span
@@ -195,22 +195,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.avalanche-grids {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.avalanche-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
 .study-bit.avalanche-bit {
   height: 1.45rem;
   font-size: 0.72rem;

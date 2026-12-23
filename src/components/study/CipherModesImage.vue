@@ -212,8 +212,8 @@ onMounted(() => {
 
 <template>
   <StudyFigure :title="text.title" :unsupported="!isSupported">
-    <div class="modes-grid">
-      <div class="modes-cell">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-[0.9rem]">
+      <div class="flex flex-col gap-[0.2rem]">
         <canvas
           ref="sourceCanvas"
           class="modes-canvas is-drawable"
@@ -229,7 +229,7 @@ onMounted(() => {
         <strong class="modes-name">{{ text.original }}</strong>
         <span class="study-label">{{ text.originalNote }}</span>
       </div>
-      <div v-for="mode in MODES" :key="mode" class="modes-cell">
+      <div v-for="mode in MODES" :key="mode" class="flex flex-col gap-[0.2rem]">
         <canvas
           :ref="element => modeCanvases[mode] = element as HTMLCanvasElement"
           class="modes-canvas"
@@ -262,22 +262,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.modes-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem 0.75rem;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.modes-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
 .modes-canvas {
   width: 100%;
   aspect-ratio: 1;

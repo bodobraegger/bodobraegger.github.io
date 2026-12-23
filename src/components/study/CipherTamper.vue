@@ -220,7 +220,7 @@ onMounted(() => {
       </button>
     </div>
 
-    <div class="tamper-panels">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-[1.2rem]">
       <section v-for="{ mode, state } in panels" :key="mode" class="tamper-panel">
         <div class="tamper-panel-title study-mono">
           AES-{{ mode.toUpperCase() }}
@@ -248,7 +248,7 @@ onMounted(() => {
         </div>
 
         <div class="study-stack">
-          <div class="tamper-bit-picker" :class="{ 'study-ghost': state.selectedByte === undefined }" :inert="state.selectedByte === undefined || undefined">
+          <div class="flex flex-col gap-[0.3rem]" :class="{ 'study-ghost': state.selectedByte === undefined }" :inert="state.selectedByte === undefined || undefined">
             <span class="study-label">{{ text.byteBits(byteName(mode, state.selectedByte ?? 0)) }}</span>
             <span class="study-bits">
               <button
@@ -302,16 +302,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.tamper-panels {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.2rem;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 .tamper-panel {
   display: flex;
   flex-direction: column;
@@ -361,12 +351,6 @@ onMounted(() => {
     outline: 2px solid var(--study-accent);
     outline-offset: -1px;
   }
-}
-
-.tamper-bit-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
 }
 
 .study-bit.tamper-bit {

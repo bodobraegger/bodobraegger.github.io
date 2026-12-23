@@ -56,7 +56,7 @@ const differentCount = computed(() =>
   <StudyFigure :title="text.title">
     <p>{{ text.intro }}</p>
 
-    <div v-for="run in RUNS" :key="run" class="prng-run">
+    <div v-for="run in RUNS" :key="run" class="flex flex-col gap-[0.35rem]">
       <div class="study-controls">
         <strong>{{ text.run(run + 1) }}</strong>
         <label class="prng-seed study-mono">
@@ -87,12 +87,6 @@ const differentCount = computed(() =>
 </template>
 
 <style scoped>
-.prng-run {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
 .prng-seed {
   display: inline-flex;
   align-items: center;
