@@ -77,7 +77,8 @@ onBeforeMount(() => disableSlidingIfVisited('visited-projects'))
     <template v-for="({ item, category, visible, year, showYearHeader }, idx) in displayItems" :key="`${category}-${item.name}`">
       <BigYear v-if="showYearHeader" :label="year" :stage="idx - 2" />
       <div
-        :class="visible ? 'op100' : 'op0 h-0 overflow-hidden pointer-events-none'"
+        :class="visible ? 'op100' : 'op0 h-0 overflow-hidden'"
+        :inert="!visible"
         style="transition: opacity 0.1s ease"
       >
         <ListProjectItem :item="item" :category="category" :active-category="activeCategory" :hovered-category="hoveredCategory" @filter="toggleCategory" @hover="setHoveredCategory" />

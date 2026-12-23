@@ -80,7 +80,6 @@ defineProps<{ title: string }>()
   &:focus {
     opacity: 1;
     border-color: var(--fg-deeper);
-    outline: none;
   }
 }
 

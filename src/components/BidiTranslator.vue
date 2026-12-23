@@ -259,7 +259,6 @@ onUnmounted(() => {
 .lang-select:focus {
   opacity: 1;
   border-style: solid;
-  outline: none;
 }
 
 .lang-select option {
@@ -330,7 +329,6 @@ onUnmounted(() => {
 .text-input:focus {
   opacity: 1;
   border-color: var(--fg-deeper);
-  outline: none;
 }
 
 .panel-footer {

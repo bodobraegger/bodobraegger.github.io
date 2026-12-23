@@ -260,8 +260,10 @@ useResizeObserver([plaque, masthead], fillColumn)
 
 // All letters start in the same frame, so they keep their shared ticks
 onMounted(() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    stopAutoSelection()
     return
+  }
   drifts = letters.value.map((element, position) => {
     const { keyframes, duration, delay } = TAIL_LETTERS[position]
     return element.animate(keyframes, { duration, delay, iterations: Infinity, direction: 'alternate' })

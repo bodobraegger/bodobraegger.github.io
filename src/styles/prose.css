@@ -454,7 +454,7 @@ a.header-anchor {
 }
 
 :is(h1, h2, h3, h4, h5, h6):hover .header-anchor,
-:is(h1, h2, h3, h4, h5, h6):focus .header-anchor {
+:is(h1, h2, h3, h4, h5, h6):focus-within .header-anchor {
   opacity: 0.5;
 }
 

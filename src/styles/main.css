@@ -120,7 +120,8 @@ html {
 }
 
 :focus-visible {
-  outline: 1px solid blue;
+  /* Pure blue is too dark to see on the dark background */
+  outline: 1px solid light-dark(blue, #88f);
   outline-offset: 4px;
 }
 
