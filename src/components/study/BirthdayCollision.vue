@@ -100,8 +100,9 @@ const TEXT: Record<Language, Text> = {
 const language = usePageLanguage()
 const text = TEXT[language]
 const locale = LANGUAGE_DEFINITIONS[language].locale
-const integerFormat = new Intl.NumberFormat(locale)
-const percentFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+// 'negative' prints the -0 that the formulas give for n = 0 without its sign
+const integerFormat = new Intl.NumberFormat(locale, { signDisplay: 'negative' })
+const percentFormat = new Intl.NumberFormat(locale, { signDisplay: 'negative', minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const secondsFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
 
 const space = ref<Space>(spaces[0])
