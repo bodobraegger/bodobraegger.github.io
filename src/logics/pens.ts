@@ -97,8 +97,8 @@ export function unregisterPen(canvasId: string, id: string) {
   if (registry.ownerId.value === id)
     registry.ownerId.value = registry.pens[0]?.id ?? null
 
-  if (registry.pens.length === 0) {
+  // The empty registry stays: the pens of a translation of this page hold it
+  // already when the pens of this one leave.
+  if (registry.pens.length === 0)
     registry.open.value = false
-    registries.delete(canvasId)
-  }
 }
