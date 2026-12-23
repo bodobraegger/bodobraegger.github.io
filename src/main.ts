@@ -55,7 +55,12 @@ export const createApp = ViteSSG(
       return to.hash ? false : { top: 0 }
     },
   },
-  ({ router, isClient }) => {
+  ({ app, router, isClient }) => {
+    // Without this, Vue logs the error of a component and prerenders the page
+    // without its content, and the deploy goes on.
+    if (!isClient)
+      app.config.throwUnhandledErrorInProduction = true
+
     // GitHub Pages redirects /notes to /notes/, so the browser can start on a
     // path that ends with a slash. Strip it, because the page view key, the
     // navigation highlight and the translation links all compare the path.

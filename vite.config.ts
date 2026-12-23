@@ -266,7 +266,8 @@ export default defineConfig(({ mode }) => ({
     minify: 'terser',
     terserOptions: {
       compress: {
-        drop_console: true,
+        // Warnings and errors stay, for a reader who reports a problem
+        drop_console: ['log', 'info', 'debug'],
         drop_debugger: true,
       },
     },
