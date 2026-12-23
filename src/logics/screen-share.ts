@@ -67,6 +67,10 @@ export function shareOneScreen(fallbackImageUrl?: string) {
   return stopSharingScreen
 }
 
+export function isSharedScreen(stream: MediaProvider | null | undefined) {
+  return Boolean(stream) && stream === screenStream
+}
+
 /**
  * Calls back with the screen the reader chose, at once if they have chosen one
  * already and again when they choose one later, and with a still of the page

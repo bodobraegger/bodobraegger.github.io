@@ -1,6 +1,6 @@
 import { useScriptTag } from '@vueuse/core'
 import { HYDRA_SYNTH_URL } from '~/logics/hydra-background'
-import { shareOneScreen } from '~/logics/screen-share'
+import { isSharedScreen, shareOneScreen } from '~/logics/screen-share'
 
 // hyper-hydra adds the array operators a sketch uses beside the fast, smooth
 // and ease that hydra-synth already provides. zfill is one of them. It used to
@@ -10,6 +10,11 @@ const HYDRA_ARRAYS_URL = 'https://cdn.jsdelivr.net/gh/geikha/hyper-hydra@e48aacb
 
 // `a` is hydra's audio object: a.fft, a.show(), a.setBins(), a.onBeat.
 const AUDIO_PATTERN = /\ba\.(?:fft|show|hide|setBins|setSmooth|setCutoff|setScale|onBeat)\b/
+
+// A sketch that opens the camera or the screen, unless the line is a comment.
+const CAPTURE_PATTERN = /^(?!\s*\/\/).*\binit(?:Cam|Screen)\b/m
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 const LOAD_SCRIPT_PATTERN = /loadScript\(\s*["'`]([^"'`]+)["'`]\s*\)/g
 
@@ -28,8 +33,20 @@ function loadSketchScripts(source: string) {
     .catch(() => [])
 }
 
-/** Makes every JavaScript code block of the page a sketch on one shared canvas. */
-function startCodeBlocks(observers: IntersectionObserver[], listeners: [Element, string, EventListener][]) {
+/** The parts of a hydra instance that this file uses. */
+interface HydraInstance {
+  tick: (deltaMs: number) => void
+  /** The sources s0 to s3 of the sketch. */
+  s: { src: HTMLVideoElement | null, clear: () => void }[]
+}
+
+/**
+ * Makes every JavaScript code block of the page a sketch on one shared canvas,
+ * and returns the cleanup.
+ */
+function startCodeBlocks() {
+  const observers: IntersectionObserver[] = []
+  const listeners: [Element, string, EventListener][] = []
   const hydraCanvas = document.createElement('canvas')
   const width = 512
   const height = width
@@ -51,6 +68,28 @@ function startCodeBlocks(observers: IntersectionObserver[], listeners: [Element,
   // sketch runs at a time on the one canvas, so the block that holds it is
   // the whole state needed to tell a restart from a repeat.
   let runningBlock: Element | null = null
+  let runningHydra: HydraInstance | null = null
+  let frameHandle = 0
+  let lastTime = 0
+
+  function frame() {
+    const now = performance.now()
+    runningHydra?.tick(now - lastTime)
+    lastTime = now
+    frameHandle = requestAnimationFrame(frame)
+  }
+
+  // Turns the camera off. The shared screen stays, the next sketch reads it too.
+  function stopSketch() {
+    cancelAnimationFrame(frameHandle)
+    for (const source of runningHydra?.s ?? []) {
+      if (!isSharedScreen(source.src?.srcObject))
+        source.clear()
+    }
+    runningHydra = null
+  }
+
+  const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches
 
   codeBlocks.forEach((preEl) => {
     preEl.classList.add('grid', 'grid-cols-1', 'grid-rows-1', 'relative', 'aspect-square', 'children:rounded-md')
@@ -71,6 +110,7 @@ function startCodeBlocks(observers: IntersectionObserver[], listeners: [Element,
     const handleFocus = () => {
       if (runningBlock === preEl)
         return
+      stopSketch()
       runningBlock = preEl
 
       // Calculate square size based on container
@@ -89,8 +129,10 @@ function startCodeBlocks(observers: IntersectionObserver[], listeners: [Element,
 
       // The synth is built for its side effects: it puts osc, hush and the
       // rest on the window, which is the scope the sketch below is run in.
+      // autoLoop would start a frame loop that nothing can stop.
       // @ts-ignore - hydra global
-      void new Hydra({
+      runningHydra = new Hydra({
+        autoLoop: false,
         canvas: hydraCanvas,
         detectAudio: pageNeedsAudio,
         enableStreamCapture: false,
@@ -100,8 +142,13 @@ function startCodeBlocks(observers: IntersectionObserver[], listeners: [Element,
 
       // @ts-ignore - hydra global
       hush()
+      lastTime = performance.now()
+      frameHandle = requestAnimationFrame(frame)
       void loadSketchScripts(codeEl.textContent!).then(() => {
         setTimeout(() => {
+          // Another block can have taken over, or the reader can have left
+          if (runningBlock !== preEl)
+            return
           // Indirect eval runs the sketch in global, non-strict scope. A direct eval
           // would inherit this module's strict mode, where a Hydra sketch that opens
           // with a bare assignment such as `bpm = 120` throws instead of running.
@@ -125,10 +172,13 @@ function startCodeBlocks(observers: IntersectionObserver[], listeners: [Element,
     // A sketch that captures the screen has to start from a real click. The
     // event below is synthetic, it carries no user activation, and the
     // browser rejects getDisplayMedia without one. Starting such a sketch
-    // here would only spend its first run on a rejection. A sketch that
-    // listens to the room waits for the same click, so the microphone is
-    // asked for at the moment the reader starts it, not while scrolling by.
-    const needsUserGesture = codeEl.textContent!.includes('initScreen')
+    // here would only spend its first run on a rejection. A sketch that opens
+    // the camera or listens to the room waits for the same click, so the
+    // permission is asked for at the moment the reader starts it, not while
+    // scrolling by.
+    // With reduced motion, no sketch starts on its own.
+    const needsUserGesture = reducedMotion
+      || CAPTURE_PATTERN.test(codeEl.textContent!)
       || AUDIO_PATTERN.test(codeEl.textContent!)
 
     const observer = new IntersectionObserver((entries) => {
@@ -143,6 +193,13 @@ function startCodeBlocks(observers: IntersectionObserver[], listeners: [Element,
     observer.observe(preEl)
     observers.push(observer)
   })
+
+  return () => {
+    observers.forEach(observer => observer.disconnect())
+    listeners.forEach(([element, event, listener]) => element.removeEventListener(event, listener))
+    stopSketch()
+    runningBlock = null
+  }
 }
 
 /**
@@ -159,17 +216,20 @@ export function setUpHydra(content: HTMLElement, { codeBlocks }: { codeBlocks: b
   const cleanups = [shareOneScreen(firstImage?.currentSrc || firstImage?.src)]
 
   if (codeBlocks) {
-    const observers: IntersectionObserver[] = []
-    const listeners: [Element, string, EventListener][] = []
+    let stopCodeBlocks: (() => void) | undefined
+    let stopped = false
     const arrays = useScriptTag(HYDRA_ARRAYS_URL, () => {}, { manual: true, async: true })
-    const synth = useScriptTag(HYDRA_SYNTH_URL, () => startCodeBlocks(observers, listeners), { manual: true, async: true, defer: true })
+    const synth = useScriptTag(HYDRA_SYNTH_URL, () => {
+      if (!stopped)
+        stopCodeBlocks = startCodeBlocks()
+    }, { manual: true, async: true, defer: true })
     arrays.load().catch(console.error)
     synth.load().catch(console.error)
     cleanups.push(() => {
+      stopped = true
       arrays.unload()
       synth.unload()
-      observers.forEach(observer => observer.disconnect())
-      listeners.forEach(([element, event, listener]) => element.removeEventListener(event, listener))
+      stopCodeBlocks?.()
     })
   }
 

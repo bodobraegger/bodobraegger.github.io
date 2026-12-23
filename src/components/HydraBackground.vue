@@ -178,6 +178,9 @@ function start() {
   // a shader for every chain it opens. Both hold the main thread long enough to
   // be felt, so the page gets a gap between the two.
   whenIdle(() => {
+    // The reader can leave the page in the gap
+    if (!el.value)
+      return
     runSketch(synth, sketch)
 
     // A sketch of this set is written for a projector on a machine that does
