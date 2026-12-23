@@ -46,7 +46,6 @@ const ARTICLE_SELECTOR = 'article'
 const AUTHOR_SELECTOR = 'meta[name="author"]'
 
 const REMOVED_SELECTOR = [
-  '[data-no-epub]',
   // DrawablePen: the pen, its canvas, its controls and the touch toolbar
   '.drawing-canvas',
   '.pen-inline-container',
