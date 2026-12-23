@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+# A newer push replaces a run that is still going, so an older build cannot
+# finish last and overwrite the site.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
