@@ -1,4 +1,5 @@
-// Loads the Google Fonts stylesheets of the lettering of the packages.
+// Loads the Google Fonts stylesheets of the lettering of the packages, and
+// lists the characters they need.
 import { useHead } from '@unhead/vue'
 import type { InjectionKey, Ref } from 'vue'
 import { computed, inject } from 'vue'
@@ -22,4 +23,25 @@ export function useStylesheets(...hrefs: string[]) {
 /** Loads the stylesheets of fonts. */
 export function useWebFonts(...fonts: { stylesheet: string }[]) {
   useStylesheets(...fonts.map(font => font.stylesheet))
+}
+
+// The characters that the recreations draw besides their texts: the space,
+// the digits of the amounts, the plus of the citric acid badge and the プラ
+// of a recycling mark without a material
+const DRAWN_GLYPHS = ' 0123456789+プラ'
+
+/** The characters of the texts of a face, for the font subsets of its recreation. */
+export function textGlyphs(texts: unknown) {
+  const glyphs = new Set(DRAWN_GLYPHS)
+  const visit = (value: unknown) => {
+    if (typeof value === 'string' || typeof value === 'number') {
+      for (const character of String(value))
+        glyphs.add(character)
+    }
+    else if (value && typeof value === 'object') {
+      Object.values(value).forEach(visit)
+    }
+  }
+  visit(texts)
+  return [...glyphs].join('')
 }

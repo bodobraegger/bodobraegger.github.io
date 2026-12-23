@@ -6,8 +6,8 @@
 // place. src/lib/suzuno/README.md describes the options.
 import { mergeTexts, textsOption } from '~/lib/difference'
 import type { DifferenceFace } from '~/lib/suzuno/faces'
-import { SMALL_FACE_WIDTH, textGlyphs } from '~/lib/suzuno/faces'
-import { FACE_GLYPHS } from '~/lib/suzuno/packages/lettering'
+import { SMALL_FACE_WIDTH } from '~/lib/suzuno/faces'
+import { FACE_GLYPHS, textGlyphs } from '~/lib/suzuno/packages/lettering'
 
 const props = withDefaults(defineProps<{
   face: DifferenceFace

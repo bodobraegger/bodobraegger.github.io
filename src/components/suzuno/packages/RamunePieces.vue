@@ -7,9 +7,8 @@
 // it when the images are needed, and remove it after `ready`.
 import RamuneHeader from '~/components/suzuno/packages/RamuneHeader.vue'
 import RamunePacket from '~/components/suzuno/packages/RamunePacket.vue'
-import { textGlyphs } from '~/lib/suzuno/faces'
 import { embeddedFonts, rasterize } from '~/lib/suzuno/packages/candy-snake'
-import { FACE_GLYPHS } from '~/lib/suzuno/packages/lettering'
+import { FACE_GLYPHS, textGlyphs } from '~/lib/suzuno/packages/lettering'
 import type { RamuneFlavour } from '~/lib/suzuno/packages/ramune'
 import { RAMUNE_FLAVOURS, RAMUNE_POSES, RAMUNE_STRIP_TEXTS, RAMUNE_STYLESHEET } from '~/lib/suzuno/packages/ramune'
 
