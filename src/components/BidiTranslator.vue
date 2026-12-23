@@ -375,9 +375,9 @@ onUnmounted(() => {
     min-height: 20vh;
   }
 
-  /* Hide chat on mobile */
-  .chat-widget,
-  footer {
+  /* The stylesheet stays loaded after the page is left, so the rule asks for
+     the translator. */
+  html:has(.bidi-translator) :is(.chat-widget, footer) {
     display: none !important;
   }
 }
