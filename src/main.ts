@@ -7,6 +7,7 @@ import 'virtual:shiki-theme.css'
 import 'uno.css'
 
 import autoRoutes from 'pages-generated'
+import { START_LOCATION } from 'vue-router'
 import { ViteSSG } from 'vite-ssg'
 import App from './App.vue'
 import { loadChatWidgetOnInteraction } from './lib/chat-widget'
@@ -64,6 +65,14 @@ export const createApp = ViteSSG(
     })
 
     if (isClient) {
+      // A deploy removes the chunks of the last build, so a tab that is still
+      // open cannot import the next page. The server has it. A page that fails
+      // on its own first load is not loaded again, which would never end.
+      router.onError((_error, to, from) => {
+        if (from !== START_LOCATION)
+          location.assign(to.fullPath)
+      })
+
       router.afterEach((to) => {
         // reload the page once when navigating to /der-wahre-walter
         // to fix the issue with vue 404 showing
@@ -88,7 +97,7 @@ export const createApp = ViteSSG(
         prefetchedPaths.add(routePath)
         const component = router.resolve(routePath).matched[0]?.components?.default
         if (typeof component === 'function')
-          void (component as () => Promise<unknown>)()
+          (component as () => Promise<unknown>)().catch(() => prefetchedPaths.delete(routePath))
       }
 
       // Prefetch on intent: hover, touch or keyboard focus on an internal link
