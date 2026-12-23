@@ -462,7 +462,7 @@ onUnmounted(() => {
 }
 
 .chat-widget-panel.alert {
-  border-color: #f44;
+  border-color: var(--c-error);
 }
 
 .chat-widget-box {

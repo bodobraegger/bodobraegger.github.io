@@ -81,7 +81,7 @@ html:has(.admin-container) {
 }
 
 .error-message {
-  color: #f44;
+  color: var(--c-error);
   margin: 0;
   padding: 0.5rem 1.75rem;
 }
@@ -124,8 +124,8 @@ html:has(.admin-container) {
 }
 
 .delete-btn {
-  color: #f44;
-  border-color: #f44;
+  color: var(--c-error);
+  border-color: var(--c-error);
 }
 
 .empty-state,
