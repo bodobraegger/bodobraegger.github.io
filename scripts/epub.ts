@@ -69,7 +69,6 @@ const REMOVED_SELECTOR = [
   'embed',
   'source',
   '.header-anchor',
-  '.table-of-contents-anchor',
 ].join(',')
 
 const HEADING_SELECTOR = 'h1, h2, h3, h4, h5, h6'

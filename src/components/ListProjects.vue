@@ -88,9 +88,6 @@ onBeforeMount(() => disableSlidingIfVisited('visited-projects'))
 
   <div>
     <div class="table-of-contents">
-      <div class="table-of-contents-anchor">
-        <div class="i-ri-menu-2-fill" />
-      </div>
       <ul>
         <li>
           <a

@@ -206,7 +206,6 @@ export default defineConfig(({ mode }) => ({
         md.use(TOC, {
           includeLevel: [1, 2, 3, 4],
           slugify,
-          containerHeaderHtml: '<div class="table-of-contents-anchor"><div class="i-ri-menu-2-fill" /></div>',
         })
 
         // Wrap tables in a scrollable container

@@ -492,6 +492,7 @@ a.item:hover {
        instead of overflowing the max-height */
     min-height: 0;
     overflow-y: auto;
+    scrollbar-width: none;
     /* the hover zone is the toc's parent (the content column), so mouse
        travel across the gap to the fixed toc briefly unhovers it; delay the
        fade-out so that trip does not flash the list out and back in */
@@ -515,20 +516,6 @@ a.item:hover {
       --uno: op75 hover-op100 transition;
     }
   }
-}
-
-.table-of-contents-anchor {
-  /* keep on one line: reformatting once split a variant prefix (md:) from
-     its utility, which disabled the desktop overrides */
-  /* prettier-ignore */
-  --uno: mx2 w-7 h-7 text-lg flex items-center justify-center bg-base bg-op-20 rounded text-hex-8887 border border-base shadow md:border-transparent md:shadow-none;
-  transition: color 0.3s ease 0.4s;
-}
-
-*:hover > .table-of-contents > .table-of-contents-anchor,
-html:has(.category-chip:hover) .table-of-contents > .table-of-contents-anchor {
-  --uno: text-inherit;
-  transition-delay: 0s;
 }
 
 *:hover > .table-of-contents > ul,
