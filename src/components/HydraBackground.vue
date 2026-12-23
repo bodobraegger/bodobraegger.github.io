@@ -2,10 +2,9 @@
 import { useScriptTag } from '@vueuse/core'
 import { whenIdle } from '~/logics/idle'
 import { onFirstInteraction } from '~/logics/interaction'
-import { HYDRA_BACKGROUND_ATTRIBUTE } from '~/logics/hydra-background'
+import { HYDRA_BACKGROUND_ATTRIBUTE, HYDRA_SYNTH_URL } from '~/logics/hydra-background'
 import { followSharedScreen } from '~/logics/screen-share'
 
-const HYDRA_SYNTH_URL = 'https://unpkg.com/hydra-synth'
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 // The picture is a soft wash behind the text, so half the window pixels are
 // enough and cost a quarter of the work.

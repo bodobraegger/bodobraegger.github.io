@@ -1,3 +1,6 @@
+/** The code blocks and the background share one script tag, so they must name the same address. */
+export const HYDRA_SYNTH_URL = 'https://unpkg.com/hydra-synth@1.4.0/dist/hydra-synth.js'
+
 const HYDRA_BACKGROUND_MARKER = 'background'
 export const HYDRA_BACKGROUND_ATTRIBUTE = 'data-hydra-background'
 

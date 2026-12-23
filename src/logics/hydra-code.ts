@@ -1,13 +1,12 @@
 import { useScriptTag } from '@vueuse/core'
+import { HYDRA_SYNTH_URL } from '~/logics/hydra-background'
 import { shareOneScreen } from '~/logics/screen-share'
-
-const HYDRA_SYNTH_URL = 'https://unpkg.com/hydra-synth'
 
 // hyper-hydra adds the array operators a sketch uses beside the fast, smooth
 // and ease that hydra-synth already provides. zfill is one of them. It used to
 // be served from glitch.me, which answers 410 since the free hosting closed, so
 // the old tag threw on every page that holds a sketch.
-const HYDRA_ARRAYS_URL = 'https://cdn.jsdelivr.net/gh/geikha/hyper-hydra@main/hydra-arrays.js'
+const HYDRA_ARRAYS_URL = 'https://cdn.jsdelivr.net/gh/geikha/hyper-hydra@e48aacbe775cd6731c50cc327ed86cd7e7beab6c/hydra-arrays.js'
 
 // `a` is hydra's audio object: a.fft, a.show(), a.setBins(), a.onBeat.
 const AUDIO_PATTERN = /\ba\.(?:fft|show|hide|setBins|setSmooth|setCutoff|setScale|onBeat)\b/
