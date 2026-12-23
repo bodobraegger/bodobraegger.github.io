@@ -209,6 +209,11 @@ const AUTO_SELECTIONS = [
   () => rangeInSubline('software'),
 ]
 
+// The steps move the range of this one highlight. Safari repaints a range that
+// leaves a highlight, but not the ranges of a highlight that is replaced or
+// deleted, so the words of the earlier steps would stay colored.
+let autoHighlight: Highlight | undefined
+
 /**
  * iOS draws a selection in the system color and ignores ::selection, so there
  * the steps paint a highlight with the same colors instead. iPadOS reports
@@ -234,7 +239,12 @@ const autoSelection = useIntervalFn(() => {
   step++
   chooseSelectionColors()
   if (paintsHighlight()) {
-    CSS.highlights.set(AUTO_SELECTION_HIGHLIGHT, new Highlight(range))
+    if (!autoHighlight) {
+      autoHighlight = new Highlight()
+      CSS.highlights.set(AUTO_SELECTION_HIGHLIGHT, autoHighlight)
+    }
+    autoHighlight.clear()
+    autoHighlight.add(range)
     return
   }
   selection.removeAllRanges()
@@ -245,8 +255,7 @@ const stopWatchingInteraction = useEventListener(INTERACTION_EVENTS, stopAutoSel
 function stopAutoSelection() {
   autoSelection.pause()
   stopWatchingInteraction()
-  if ('highlights' in CSS)
-    CSS.highlights.delete(AUTO_SELECTION_HIGHLIGHT)
+  autoHighlight?.clear()
 }
 
 // The stretch that widens the masthead to the column. It is 1 while the
