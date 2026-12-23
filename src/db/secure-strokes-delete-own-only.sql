@@ -8,6 +8,9 @@ ALTER TABLE public.strokes ENABLE ROW LEVEL SECURITY;
 -- Step 2: Drop old policies
 DROP POLICY IF EXISTS "Allow public delete" ON public.strokes;
 DROP POLICY IF EXISTS "strokes_delete_authenticated" ON public.strokes;
+DROP POLICY IF EXISTS "Allow anon delete own strokes" ON public.strokes;
+DROP POLICY IF EXISTS "Allow authenticated delete all strokes" ON public.strokes;
+DROP POLICY IF EXISTS "Allow owner delete" ON public.strokes;
 
 -- Step 3: Grant DELETE to anonymous and authenticated users
 GRANT DELETE ON public.strokes TO anon, authenticated;

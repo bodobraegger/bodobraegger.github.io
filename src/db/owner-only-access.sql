@@ -8,12 +8,22 @@
 -- ============================================================
 
 DROP POLICY IF EXISTS "Allow public delete" ON public.strokes;
+DROP POLICY IF EXISTS "strokes_delete_authenticated" ON public.strokes;
 DROP POLICY IF EXISTS "Allow authenticated delete all strokes" ON public.strokes;
 DROP POLICY IF EXISTS "Allow owner delete" ON public.strokes;
 CREATE POLICY "Allow owner delete" ON public.strokes
   FOR DELETE
   TO authenticated
   USING ((SELECT auth.uid()) = '269bc314-394c-4f4f-8013-7443f0dff615');
+
+-- The undo of a visitor, as in secure-strokes-delete-own-only.sql. Without it,
+-- nobody could undo on a database where that file has not run.
+DROP POLICY IF EXISTS "Allow anon delete own strokes" ON public.strokes;
+CREATE POLICY "Allow anon delete own strokes" ON public.strokes
+  FOR DELETE
+  TO anon
+  USING (user_id = current_setting('request.headers', true)::json->>'x-user-id');
+GRANT DELETE ON public.strokes TO anon, authenticated;
 
 DROP POLICY IF EXISTS "Allow authenticated delete" ON public.chat_messages;
 DROP POLICY IF EXISTS "Allow owner delete" ON public.chat_messages;
