@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const route = useRoute()
 const imageModel = ref<HTMLImageElement>()
 let images: HTMLImageElement[] = []
 let index = -1
@@ -72,6 +73,8 @@ function zoomWithWheel(event: WheelEvent) {
 }
 
 function startDrag(event: PointerEvent) {
+  // The capture brings the pointerup of a drag that ends outside the window
+  ;(event.target as HTMLElement).setPointerCapture(event.pointerId)
   drag = { x: event.clientX, y: event.clientY, moved: false }
 }
 
@@ -155,12 +158,18 @@ useEventListener('click', async (e) => {
         images = Array.from(document.querySelectorAll(`main img:not(.no-preview):not(.hidden)`))
       else
         images = Array.from(document.querySelectorAll(`main img[data-folder=${first.dataset.folder}]:not(.no-preview)`))
-      show(Math.max(0, images.indexOf(first as HTMLImageElement)))
+      // An image outside the list, such as one of the chat, opens alone
+      if (!images.includes(first as HTMLImageElement))
+        images = [first as HTMLImageElement]
+      show(images.indexOf(first as HTMLImageElement))
       break
     default:
       imageModel.value = undefined
   }
 })
+
+// The lightbox lives outside the page, so it closes itself when the page changes
+watch(() => route.path, () => imageModel.value = undefined)
 
 onKeyStroke('Escape', (e) => {
   if (imageModel.value) {
