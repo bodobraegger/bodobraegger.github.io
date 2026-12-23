@@ -19,7 +19,7 @@ Observed on the live site on 2026-09-14.
 - Phone: the whole bar is a link to `brbrbrbrbrbrb.chatango.com` in a new tab.
 - The script loads on the first pointer, key, scroll or touch event, or when
   the page is idle 10 seconds after load (`src/lib/chat-widget.ts`).
-- `html.pens-open` hides it while the touch pen toolbar is open. The translator
+- `html:has(.pen-toolbar-bar)` hides it while the touch pen toolbar is open. The translator
   page hides it under 768px. The pen toolbar is drawn to the same 21px height
   and the same margins, so the two line up in the corner.
 
@@ -59,7 +59,8 @@ Top to bottom:
 
 The input is a single-line `<input>`. Enter sends. Empty and whitespace-only
 input does nothing. Body limit 500 characters, enforced by `maxlength` and by
-the database. While a send is in flight the input is disabled.
+the database. While a send is in flight the input is
+read-only, which keeps the focus in it.
 
 ### Name
 
@@ -106,7 +107,8 @@ One realtime channel named `chat`, opened once per page:
 
 ### Hiding
 
-- `html.pens-open .chat-widget { display: none }` replaces the iframe rule.
+- `html:has(.pen-toolbar-bar) .chat-widget { display: none }` in `src/styles/main.css`
+  replaces the iframe rule.
 - The translator page's mobile rule hides `.chat-widget` where it hid `iframe`.
 - `@media print` hides it.
 
