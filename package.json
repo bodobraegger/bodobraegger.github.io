@@ -8,6 +8,7 @@
     "dev": "vite --port 3333 --open",
     "preview": "vite preview",
     "lint": "eslint .",
+    "typecheck": "vue-tsc --noEmit",
     "deploy:links": "pnpm dlx wrangler deploy --config worker/wrangler.toml",
     "compress": "esno scripts/img-compress-staged.ts",
     "check:orchid": "esno scripts/check-orchid.ts",
@@ -63,7 +64,8 @@
     "vite-imagetools": "9.0.3",
     "vite-plugin-inspect": "^0.8.9",
     "vite-plugin-pages": "^0.32.5",
-    "vite-ssg": "^0.23.8"
+    "vite-ssg": "^0.23.8",
+    "vue-tsc": "^3.4.4"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"

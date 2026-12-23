@@ -2,6 +2,7 @@
 import type { AesKeys } from '~/lib/aes'
 import type { Language } from '~/logics/languages'
 import { AES_BLOCK_BYTES, AES_KEY_BYTES, encryptCbc, encryptCtr, importAesKeys } from '~/lib/aes'
+import type { Bytes } from '~/lib/bits'
 import { BITS_PER_BYTE, bytesToHex, randomBytes } from '~/lib/bits'
 import { useWebCrypto } from '~/composables/useWebCrypto'
 import { usePageLanguage } from '~/composables/usePageLanguage'
@@ -140,11 +141,11 @@ const trace = ref<number[]>([])
 const isMetastable = ref(false)
 const lastBit = ref<number>()
 const traceKey = ref(0)
-const chainBlocks = shallowRef<Uint8Array[]>([])
+const chainBlocks = shallowRef<Bytes[]>([])
 const processedBlocks = ref(0)
 const seedNumber = ref(0)
 /** All 511 outputs of the current seed, computed at once in `seed()`. */
-const outputs = shallowRef<Uint8Array[]>([])
+const outputs = shallowRef<Bytes[]>([])
 const sampleCount = ref(0)
 
 let conditionerKeys: AesKeys | undefined
@@ -153,7 +154,7 @@ function randomBit() {
   return randomBytes(1)[0] & 1
 }
 
-function packBits(bits: number[]): Uint8Array {
+function packBits(bits: number[]): Bytes {
   const bytes = new Uint8Array(bits.length / BITS_PER_BYTE)
   bits.forEach((bit, index) => {
     bytes[Math.floor(index / BITS_PER_BYTE)] |= bit << (BITS_PER_BYTE - 1 - index % BITS_PER_BYTE)
@@ -233,7 +234,7 @@ function nextBlock() {
 const isChainDone = computed(() => processedBlocks.value === HARVEST_BLOCKS)
 
 /** CTR_DRBG increments the 128 bit counter V before each AES call. */
-function incrementCounter(counter: Uint8Array): Uint8Array {
+function incrementCounter(counter: Bytes): Bytes {
   const next = counter.slice()
   for (let index = next.length - 1; index >= 0; index--) {
     next[index] = (next[index] + 1) & 0xFF
@@ -243,7 +244,7 @@ function incrementCounter(counter: Uint8Array): Uint8Array {
   return next
 }
 
-const counterStart = shallowRef<Uint8Array>(new Uint8Array(AES_BLOCK_BYTES))
+const counterStart = shallowRef<Bytes>(new Uint8Array(AES_BLOCK_BYTES))
 
 async function seed() {
   // The real seed comes out of the conditioner; its bits are not shown, so random bytes stand in for it.
@@ -278,7 +279,7 @@ function reseed() {
   stage.value = 'harvest'
 }
 
-function prefix(bytes: Uint8Array) {
+function prefix(bytes: Bytes) {
   return `${bytesToHex(bytes.subarray(0, PREFIX_BYTES))}…`
 }
 

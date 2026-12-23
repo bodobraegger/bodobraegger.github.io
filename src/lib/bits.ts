@@ -1,5 +1,8 @@
 /** Bytes and bits for the figures of the study guide. Every byte sequence is a Uint8Array. */
 
+/** Bytes that WebCrypto accepts: its types refuse an array on shared memory. */
+export type Bytes = Uint8Array<ArrayBuffer>
+
 export const BITS_PER_BYTE = 8
 
 const HEX_DIGITS_PER_BYTE = 2
@@ -26,7 +29,7 @@ export function bytesToBits(bytes: Uint8Array): number[] {
 }
 
 /** Flips one bit of a copy of the bytes, counted as in `bytesToBits`. */
-export function flipBit(bytes: Uint8Array, bitIndex: number): Uint8Array {
+export function flipBit(bytes: Bytes, bitIndex: number): Bytes {
   const copy = bytes.slice()
   const byteIndex = Math.floor(bitIndex / BITS_PER_BYTE)
   copy[byteIndex] ^= 0x80 >> (bitIndex % BITS_PER_BYTE)
@@ -46,12 +49,12 @@ export function hammingDistance(left: Uint8Array, right: Uint8Array): number {
 }
 
 /** XORs byte by byte. The result has the length of the shorter input. */
-export function xorBytes(left: Uint8Array, right: Uint8Array): Uint8Array {
+export function xorBytes(left: Uint8Array, right: Uint8Array): Bytes {
   const length = Math.min(left.length, right.length)
   return Uint8Array.from({ length }, (_, index) => left[index] ^ right[index])
 }
 
-export function randomBytes(length: number): Uint8Array {
+export function randomBytes(length: number): Bytes {
   return crypto.getRandomValues(new Uint8Array(length))
 }
 

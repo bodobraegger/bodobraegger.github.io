@@ -85,7 +85,7 @@ function withMarkedWhitespace(text: string): Node[] {
   const middle = text.trim()
   const leading = middle ? text.slice(0, text.length - text.trimStart().length) : text
   const trailing = middle ? text.slice(text.trimEnd().length) : ''
-  return [leading, middle, trailing].flatMap((part, partIndex) => {
+  return [leading, middle, trailing].flatMap((part, partIndex): Node[] => {
     if (!part)
       return []
     if (partIndex === 1)

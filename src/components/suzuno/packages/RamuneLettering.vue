@@ -43,7 +43,7 @@ const attributes = computed(() => ({
   'text-anchor': props.anchor,
   'textLength': textLength.value,
   'lengthAdjust': 'spacingAndGlyphs',
-  'stroke-linejoin': 'round',
+  'stroke-linejoin': 'round' as const,
 }))
 </script>
 

@@ -3,6 +3,7 @@
  * has no ECB mode and always pads CBC, so both are built here from AES-CBC.
  */
 
+import type { Bytes } from '~/lib/bits'
 import { randomBytes, xorBytes } from '~/lib/bits'
 
 export const AES_BLOCK_BYTES = 16
@@ -17,14 +18,14 @@ const FULL_PADDING_BYTE = AES_BLOCK_BYTES
 const ZERO_IV = new Uint8Array(AES_BLOCK_BYTES)
 
 export interface AesKeys {
-  raw: Uint8Array
+  raw: Bytes
   cbc: CryptoKey
   ctr: CryptoKey
   gcm: CryptoKey
 }
 
 /** One raw key, imported once for each mode, because a CryptoKey is bound to one algorithm. */
-export async function importAesKeys(raw: Uint8Array): Promise<AesKeys> {
+export async function importAesKeys(raw: Bytes): Promise<AesKeys> {
   const usages: KeyUsage[] = ['encrypt', 'decrypt']
   const [cbc, ctr, gcm] = await Promise.all(
     (['AES-CBC', 'AES-CTR', 'AES-GCM'] as const).map(name => crypto.subtle.importKey('raw', raw, name, false, usages)),
@@ -32,18 +33,18 @@ export async function importAesKeys(raw: Uint8Array): Promise<AesKeys> {
   return { raw, cbc, ctr, gcm }
 }
 
-function assertWholeBlocks(data: Uint8Array) {
+function assertWholeBlocks(data: Bytes) {
   if (data.length % AES_BLOCK_BYTES !== 0)
     throw new RangeError(`Data length ${data.length} is not a multiple of ${AES_BLOCK_BYTES} bytes`)
 }
 
 /** AES on one block: CBC with a zero IV, without the padding block that WebCrypto adds. */
-export async function encryptBlock(keys: AesKeys, block: Uint8Array): Promise<Uint8Array> {
+export async function encryptBlock(keys: AesKeys, block: Bytes): Promise<Bytes> {
   const output = await crypto.subtle.encrypt({ name: 'AES-CBC', iv: ZERO_IV }, keys.cbc, block)
   return new Uint8Array(output, 0, AES_BLOCK_BYTES)
 }
 
-export async function encryptEcb(keys: AesKeys, data: Uint8Array): Promise<Uint8Array> {
+export async function encryptEcb(keys: AesKeys, data: Bytes): Promise<Bytes> {
   assertWholeBlocks(data)
   const blockCount = data.length / AES_BLOCK_BYTES
   const blocks = await Promise.all(Array.from({ length: blockCount }, (_, index) =>
@@ -54,7 +55,7 @@ export async function encryptEcb(keys: AesKeys, data: Uint8Array): Promise<Uint8
 }
 
 /** CBC on whole blocks, with no padding. */
-export async function encryptCbc(keys: AesKeys, iv: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
+export async function encryptCbc(keys: AesKeys, iv: Bytes, data: Bytes): Promise<Bytes> {
   assertWholeBlocks(data)
   const output = await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, keys.cbc, data)
   return new Uint8Array(output, 0, data.length)
@@ -66,7 +67,7 @@ export async function encryptCbc(keys: AesKeys, iv: Uint8Array, data: Uint8Array
  * full padding block: its plaintext is the last ciphertext block XOR the
  * next ciphertext block, and WebCrypto removes it again.
  */
-export async function decryptCbc(keys: AesKeys, iv: Uint8Array, ciphertext: Uint8Array): Promise<Uint8Array> {
+export async function decryptCbc(keys: AesKeys, iv: Bytes, ciphertext: Bytes): Promise<Bytes> {
   assertWholeBlocks(ciphertext)
   const previous = ciphertext.length ? ciphertext.subarray(-AES_BLOCK_BYTES) : iv
   const padding = new Uint8Array(AES_BLOCK_BYTES).fill(FULL_PADDING_BYTE)
@@ -77,23 +78,23 @@ export async function decryptCbc(keys: AesKeys, iv: Uint8Array, ciphertext: Uint
   return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, keys.cbc, extended))
 }
 
-export async function encryptCtr(keys: AesKeys, counter: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
+export async function encryptCtr(keys: AesKeys, counter: Bytes, data: Bytes): Promise<Bytes> {
   const output = await crypto.subtle.encrypt({ name: 'AES-CTR', counter, length: CTR_COUNTER_BITS }, keys.ctr, data)
   return new Uint8Array(output)
 }
 
 /** The ciphertext followed by the 16 byte tag. */
-export async function encryptGcm(keys: AesKeys, nonce: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
+export async function encryptGcm(keys: AesKeys, nonce: Bytes, data: Bytes): Promise<Bytes> {
   return new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, keys.gcm, data))
 }
 
 /** Rejects with an `OperationError` when the tag does not match. */
-export async function decryptGcm(keys: AesKeys, nonce: Uint8Array, sealed: Uint8Array): Promise<Uint8Array> {
+export async function decryptGcm(keys: AesKeys, nonce: Bytes, sealed: Bytes): Promise<Bytes> {
   return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: nonce }, keys.gcm, sealed))
 }
 
 /** A counter block for CTR: 96 random bits and a 32 bit counter that starts at zero. */
-export function newCounterBlock(): Uint8Array {
+export function newCounterBlock(): Bytes {
   const counter = new Uint8Array(AES_BLOCK_BYTES)
   counter.set(randomBytes(NONCE_BYTES))
   return counter

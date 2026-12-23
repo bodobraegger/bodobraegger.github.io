@@ -2,6 +2,7 @@
 import type { Language } from '~/logics/languages'
 import type { AesKeys } from '~/lib/aes'
 import { AES_BLOCK_BYTES, AES_KEY_BYTES, encryptCbc, encryptCtr, encryptEcb, importAesKeys, newCounterBlock } from '~/lib/aes'
+import type { Bytes } from '~/lib/bits'
 import { bytesToHex, randomBytes } from '~/lib/bits'
 import { useWebCrypto } from '~/composables/useWebCrypto'
 import { usePageLanguage } from '~/composables/usePageLanguage'
@@ -105,7 +106,7 @@ function drawPadlock() {
   context.fillRect(45, 64, 6, 14)
 }
 
-function readRgbBytes(): Uint8Array {
+function readRgbBytes(): Bytes {
   const { data } = context2d(sourceCanvas.value!).getImageData(0, 0, IMAGE_SIZE, IMAGE_SIZE)
   const pixelCount = IMAGE_SIZE * IMAGE_SIZE
   const bytes = new Uint8Array(pixelCount * RGB_CHANNELS)
@@ -116,7 +117,7 @@ function readRgbBytes(): Uint8Array {
   return bytes
 }
 
-function paintRgbBytes(canvas: HTMLCanvasElement, bytes: Uint8Array) {
+function paintRgbBytes(canvas: HTMLCanvasElement, bytes: Bytes) {
   const context = context2d(canvas)
   const image = context.createImageData(IMAGE_SIZE, IMAGE_SIZE)
   for (let pixel = 0; pixel < IMAGE_SIZE * IMAGE_SIZE; pixel++) {
@@ -137,7 +138,7 @@ async function encryptImage() {
   isBusy.value = true
   try {
     const plaintext = readRgbBytes()
-    const results: Record<Mode, Uint8Array> = {
+    const results: Record<Mode, Bytes> = {
       ecb: await encryptEcb(keys.value, plaintext),
       cbc: await encryptCbc(keys.value, randomBytes(AES_BLOCK_BYTES), plaintext),
       ctr: await encryptCtr(keys.value, newCounterBlock(), plaintext),

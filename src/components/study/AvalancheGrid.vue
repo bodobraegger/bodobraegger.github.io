@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Language } from '~/logics/languages'
 import { AES_BLOCK_BYTES, encryptBlock, importAesKeys } from '~/lib/aes'
+import type { Bytes } from '~/lib/bits'
 import { BITS_PER_BYTE, asciiCharacter, bytesToBits, flipBit, hammingDistance } from '~/lib/bits'
 import { useWebCrypto } from '~/composables/useWebCrypto'
 import { usePageLanguage } from '~/composables/usePageLanguage'
@@ -60,19 +61,19 @@ const TEXT: Record<Language, Text> = {
 }
 
 const text = TEXT[usePageLanguage()]
-const ORIGINAL: Record<Target, Uint8Array> = {
+const ORIGINAL: Record<Target, Bytes> = {
   plaintext: new TextEncoder().encode(text.message),
   key: EXAMPLE_KEY,
 }
 
 const isSupported = useWebCrypto()
 const target = ref<Target>('plaintext')
-const inputs = shallowReactive<Record<Target, Uint8Array>>({ ...ORIGINAL })
-const referenceCiphertext = shallowRef<Uint8Array>()
-const ciphertext = shallowRef<Uint8Array>()
+const inputs = shallowReactive<Record<Target, Bytes>>({ ...ORIGINAL })
+const referenceCiphertext = shallowRef<Bytes>()
+const ciphertext = shallowRef<Bytes>()
 const history = ref<number[]>([])
 
-async function encrypt(plaintext: Uint8Array, key: Uint8Array) {
+async function encrypt(plaintext: Bytes, key: Bytes) {
   return encryptBlock(await importAesKeys(key), plaintext)
 }
 

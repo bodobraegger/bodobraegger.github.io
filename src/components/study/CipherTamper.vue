@@ -2,6 +2,7 @@
 import type { Language } from '~/logics/languages'
 import type { AesKeys } from '~/lib/aes'
 import { AES_BLOCK_BYTES, AES_KEY_BYTES, NONCE_BYTES, decryptCbc, decryptGcm, encryptCbc, encryptGcm, importAesKeys } from '~/lib/aes'
+import type { Bytes } from '~/lib/bits'
 import { BITS_PER_BYTE, asciiCharacter, hammingDistance, randomBytes, toBinary, toHex } from '~/lib/bits'
 import { useWebCrypto } from '~/composables/useWebCrypto'
 import { usePageLanguage } from '~/composables/usePageLanguage'
@@ -80,11 +81,11 @@ const TEXT: Record<Language, Text> = {
   },
 }
 
-type Result = { kind: 'plaintext', bytes: Uint8Array } | { kind: 'rejected', error: string }
+type Result = { kind: 'plaintext', bytes: Bytes } | { kind: 'rejected', error: string }
 
 interface ModeState {
-  sent: Uint8Array
-  received: Uint8Array
+  sent: Bytes
+  received: Bytes
   selectedByte?: number
   result?: Result
 }
@@ -100,7 +101,7 @@ const states = reactive<Partial<Record<Mode, ModeState>>>({})
 let cbcIv = new Uint8Array(AES_BLOCK_BYTES)
 let gcmNonce = new Uint8Array(NONCE_BYTES)
 
-function chunk(bytes: Uint8Array): Uint8Array[] {
+function chunk(bytes: Bytes): Bytes[] {
   return Array.from({ length: Math.ceil(bytes.length / AES_BLOCK_BYTES) }, (_, index) =>
     bytes.subarray(index * AES_BLOCK_BYTES, (index + 1) * AES_BLOCK_BYTES))
 }
@@ -113,7 +114,7 @@ function flippedBitCount(state: ModeState) {
   return hammingDistance(state.received, state.sent)
 }
 
-async function decrypt(mode: Mode, received: Uint8Array): Promise<Result> {
+async function decrypt(mode: Mode, received: Bytes): Promise<Result> {
   try {
     const bytes = mode === 'cbc'
       ? await decryptCbc(keys.value!, received.subarray(0, AES_BLOCK_BYTES), received.subarray(AES_BLOCK_BYTES))
@@ -170,7 +171,7 @@ function isBitChanged(state: ModeState, index: number, position: number) {
   return (((state.received[index] ^ state.sent[index]) >> (BITS_PER_BYTE - 1 - position)) & 1) === 1
 }
 
-function blockBytes(bytes: Uint8Array, block: number) {
+function blockBytes(bytes: Bytes, block: number) {
   return bytes.subarray(block * AES_BLOCK_BYTES, (block + 1) * AES_BLOCK_BYTES)
 }
 

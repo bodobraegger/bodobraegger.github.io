@@ -156,7 +156,7 @@ const canvasData = (globalCanvases[effectiveCanvasId] ||= {
   liveStroke: null as DrawableStroke | null,
   strokeBounds: new WeakMap<DrawableStroke, { minY: number, maxY: number }>(),
 })
-const allStrokes = canvasData.strokes
+const allStrokes: Stroke[] = canvasData.strokes
 // Whether this instance owns the canvas and the shared window handlers
 let ownsCanvas = false
 let ownsUndoHandler = false

@@ -76,8 +76,8 @@ const homepageLines = computed(() => layout.value.homepage && blockLines(layout.
       <path :d="panelPath" fill-rule="evenodd" :fill="`url(#${ids.damask})`" />
       <rect v-for="(box, index) in layout.plain" :key="index" v-bind="box" :fill="colors.ground" />
     </g>
-    <SealBand :layout="layout.topBand" :width="ALMOND_CARAMEL_BAG.width" :fill="colors.seal" :colors="colors" />
-    <SealBand :layout="layout.bottomBand" :width="ALMOND_CARAMEL_BAG.width" :fill="colors.seal" :colors="colors" />
+    <SealBand :layout="layout.topBand" :width="ALMOND_CARAMEL_BAG.width" :fill="colors.seal" :colors="{ ...colors }" />
+    <SealBand :layout="layout.bottomBand" :width="ALMOND_CARAMEL_BAG.width" :fill="colors.seal" :colors="{ ...colors }" />
     <circle :cx="layout.hole.x" :cy="layout.hole.y" :r="layout.hole.radius" :fill="colors.hole" />
 
     <AlmondCaramelLabel

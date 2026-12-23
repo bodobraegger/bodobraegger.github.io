@@ -8,5 +8,7 @@ declare module 'vue-router' {
 
 declare module 'virtual:shiki-theme.css'
 
-/** ISO date of the commit the site was built from, set in vite.config.ts. */
-declare const __LAST_UPDATE__: string
+declare global {
+  /** ISO date of the commit the site was built from, set in vite.config.ts. */
+  const __LAST_UPDATE__: string
+}

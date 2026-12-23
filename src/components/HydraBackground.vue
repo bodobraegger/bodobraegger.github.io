@@ -50,7 +50,7 @@ function updateAudioClock(time: number) {
  * calls a method of the window by its bare name, fetch for one, has to write
  * window.fetch here.
  */
-function runSketch(synth: Record<string, any>, source: string) {
+function runSketch(synth: Record<PropertyKey, any>, source: string) {
   const scope = new Proxy({} as Record<PropertyKey, any>, {
     has: () => true,
     get: (own, name) => name in own ? own[name] : name in synth ? synth[name] : (window as any)[name],
