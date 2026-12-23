@@ -161,21 +161,6 @@ button,
   &:horizontal {
     height: 6px;
   }
-
-  &-track,
-  &-corner {
-    background: var(--c-bg);
-    border-radius: 10px;
-  }
-
-  &-thumb {
-    background: var(--c-scrollbar);
-    border-radius: 10px;
-
-    &:hover {
-      background: var(--c-scrollbar-hover);
-    }
-  }
 }
 
 @keyframes slide-enter {
