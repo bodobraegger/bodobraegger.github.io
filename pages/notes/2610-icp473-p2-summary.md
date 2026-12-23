@@ -135,7 +135,7 @@ It violates second preimage resistance and collision resistance. An encrypted ha
 `H_i = ROTL(H_(i-1)) XOR B_i`, ROTL (_rotate left_). It is still not secure; use SHA
 (_Secure Hash Algorithm_): SHA-256 or SHA-512.
 
-<XorHashReorder />
+![The XOR hash of the blocks 11001100, 01010101 and 11000111 is 01011110, and it stays the same when the attacker swaps the first two blocks](../../src/assets/images/notes/icp473-study-guides/xor-hash-reorder.png 'invertable-white')
 
 **Iterated hash (Merkle and Damgård):** pad the message with its length and cut it into L blocks.
 A compression function f takes the last CV (_Chaining Value_) and the next block:
@@ -214,7 +214,7 @@ gives the private key. From φ(n): `d = e^-1 mod φ(n)`, and `p + q = n - φ(n) 
 **Security:** use at least 2048 bits. The usual e is
 65537 = 2^16 + 1, because only two of its bits are 1 and the encryption is fast.
 
-<RsaByHand />
+![RSA with p = 17 and q = 11: Bob makes the keys and publishes {7, 187}, Alice sends C = 11 for M = 88, and Bob computes 11^23 mod 187 = 88 by repeated squaring](../../src/assets/images/notes/icp473-study-guides/rsa-by-hand.png 'invertable-white')
 
 ### Diffie-Hellman
 
@@ -250,7 +250,9 @@ Alice shares K2 with Darth, Bob shares K1 with Darth. Darth decrypts, reads or c
 encrypts again. **Fix:** sign the Y values and check the signature with a **certificate**. A
 certificate binds an identity to a public key and is signed by a trusted CA (_Certificate Authority_).
 
-<DiffieHellmanExchange />
+![Diffie-Hellman with q = 353 and α = 3: Alice sends 40, Bob sends 248, and both compute K = 160](../../src/assets/images/notes/icp473-study-guides/diffie-hellman.png 'invertable-white')
+
+![Man-in-the-middle attack on the same exchange: Darth answers Alice with 176 and Bob with 69, shares K2 = 111 with Alice and K1 = 125 with Bob, and reads each message](../../src/assets/images/notes/icp473-study-guides/diffie-hellman-mitm.png 'invertable-white')
 
 ## 4. IPsec (6 min)
 
@@ -294,7 +296,7 @@ A replayed datagram has a correct MAC, but its sequence number was already recei
 of the window, so it is discarded. An eavesdropper sees only the gateway addresses, the SPI
 and the sequence number.
 
-<EspTunnelPacket />
+![ESP in tunnel mode in six steps: the original datagram gets a trailer, both are encrypted, then the ESP header, the MAC and the new IP header are added](../../src/assets/images/notes/icp473-study-guides/esp-tunnel-mode.png 'invertable-white')
 
 **IKE** (_Internet Key Exchange_) **creates the SAs automatically**, because manual keys do not scale. It authenticates the
 sides (certificates), negotiates algorithms, and generates keys (Diffie-Hellman).

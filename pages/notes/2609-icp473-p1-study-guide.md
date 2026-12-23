@@ -440,7 +440,7 @@ survive the cipher. If `%` is the most common symbol, `%` is probably E.
 | Key space | 25                  | 26! ≈ 4 × 10^26            |
 | Broken by | Brute force         | Frequency analysis         |
 
-<ShiftCipherFrequencies />
+![Caesar cipher with shift 3: the letter frequencies of the ciphertext have the shape of the plaintext, moved 3 places to the right, so the tallest bar moves from E to H](../../src/assets/images/notes/icp473-study-guides/caesar-frequencies.png 'invertable-white')
 
 External material:
 
@@ -496,7 +496,7 @@ used by the USA and allied forces in the Second World War.
 **Limitation:** it still leaves traces of the plaintext language structure.
 A few hundred letters of ciphertext are usually enough to break it.
 
-<PlayfairSquare />
+![The Playfair square of the keyword monarchy with four pairs: AR becomes RM in the same row, MU becomes CM in the same column, HS becomes BP and EA becomes IM by the rectangle rule](../../src/assets/images/notes/icp473-study-guides/playfair-rules.png 'invertable-white')
 
 External material:
 
@@ -523,7 +523,7 @@ If "VTW" appears twice, 9 characters apart, the key probably has 3 or 9 letters.
 With several repetitions you estimate the key length, then attack each position as a separate
 Caesar cipher.
 
-<ShiftCipherFrequencies initial-mode="vigenere" />
+![Vigenère cipher with the key deceptive: the key repeats every 9 letters, and the letter frequencies of the ciphertext are flatter than those of the plaintext, 8.9% instead of 16.5% for the tallest bar](../../src/assets/images/notes/icp473-study-guides/vigenere-frequencies.png 'invertable-white')
 
 **Autokey Vigenère:** concatenate the keyword with the plaintext itself, forming a running key
 as long as the message.
@@ -657,7 +657,7 @@ structured headers.
 - **Stream:** continuous data. Communication channels, browser and web links.
 - **Block:** whole data blocks. File transfer, email, databases.
 
-<KeystreamReuse />
+![Two messages, PIN 4821 and PIN 0307, encrypted with the same keystream: the XOR of the two ciphertexts is the XOR of the two plaintexts, and it is 00 where the characters are equal](../../src/assets/images/notes/icp473-study-guides/keystream-reuse.png 'invertable-white')
 
 External material:
 
@@ -703,7 +703,7 @@ Because the only operation is a **swap**, `S` remains a permutation of 0 to 255.
 That is the slide's view. Today RC4 is considered broken: the KSA weakness of Fluhrer, Mantin
 and Shamir (2001) is part of the WEP break, and keystream biases made RFC 7465 ban RC4 in TLS.
 
-<Rc4Stepper />
+![RC4 with a state of 8 entries and the key 1 2 3 6: the eight swaps of the KSA, then four steps of the PRGA with the keystream 5, 1, 0, 1](../../src/assets/images/notes/icp473-study-guides/rc4-steps.png 'invertable-white')
 
 External material:
 
@@ -830,7 +830,7 @@ are the most vulnerable ones. For this reason the Wi-Fi Alliance abandoned the m
 The slide conclusion: WEP authentication is **worse than useless**, because it supplies the
 attacker with useful information.
 
-<WepKeystreamRecovery />
+![WEP authentication attack: the attacker computes the keystream R from the challenge P and the response C, then answers a new challenge with the same IV and R, and the access point accepts](../../src/assets/images/notes/icp473-study-guides/wep-keystream-recovery.png 'invertable-white')
 
 ### 4.8 Encryption: fixed key, the IV, and the IV failure
 
@@ -868,7 +868,7 @@ collisions appear **much earlier** than intuition suggests.
 
 **The rule WEP violates:** the same IV must never be reused with the same secret key.
 
-<BirthdayCollision />
+![Two probability curves: a shared birthday passes 50% at 23 people, and a repeated WEP IV passes 50% at 4,823 frames, which is 9.6 seconds at 500 frames per second](../../src/assets/images/notes/icp473-study-guides/birthday-wep-iv.png 'invertable-white')
 
 External material:
 
@@ -1004,7 +1004,7 @@ deterministic algorithm. The PRNG creates no new entropy. It only spreads the en
 - **LavaRnd:** an open project that uses cheap cameras with a saturated CCD as a chaotic source.
 - The online service `random.org`.
 
-<PrngDeterminism />
+![Three runs of one generator: seed 2026 gives the same 64 bits twice, and seed 2027 gives a sequence in which 34 of the 64 bits differ](../../src/assets/images/notes/icp473-study-guides/prng-determinism.png 'invertable-white')
 
 External material:
 
@@ -1072,7 +1072,7 @@ SP 800-22 lists **15 tests**. Three examples:
 **Important rule:** do not test a PRNG using a single seed, and do not test a TRNG using a
 single physical output.
 
-<RandomnessTests />
+![The frequency test and the runs test on 128 bits of a generator: 70 ones and 58 zeros give p = 0.2888, and 58 runs against 63.4 expected give p = 0.3322, so both tests pass](../../src/assets/images/notes/icp473-study-guides/nist-tests.png 'invertable-white')
 
 External material:
 
@@ -1130,7 +1130,7 @@ available in multicore chips since **2012**.
 - **Security limit:** **511 samples per seed**, after which it reseeds.
 - Without the seed, predicting the output is computationally infeasible.
 
-<IntelDrngPipeline />
+![The three stages of the Intel DRNG: two inverters turn thermal noise into raw bits, AES-CBC-MAC condenses 512 bits into a seed of 256 bits, and CTR_DRBG encrypts a counter to make up to 511 samples per seed](../../src/assets/images/notes/icp473-study-guides/intel-drng.png 'invertable-white')
 
 ### 5.11 The RDRAND instruction
 
@@ -1260,7 +1260,7 @@ In the decryption round, `R(i-1)` arrives as input to F, F recomputes
 And the function F **does not need to be invertible**.
 That is the main attraction of the Feistel structure.
 
-<FeistelRound />
+![One Feistel round with the values of list 3: encryption computes R1 = L0 XOR F(R0, K) and swaps the halves, and decryption computes the same F to get L0 back](../../src/assets/images/notes/icp473-study-guides/feistel-round.png 'invertable-white')
 
 External material:
 
@@ -1353,7 +1353,7 @@ plaintexts or keys, approaching the answer by gradual trials.
   difference of **18 bits**. In the final ciphertext: **32 bits** of difference.
 - Changing **1 bit of the key**: about **half the bits** of the final ciphertext differ.
 
-<AvalancheGrid />
+![Avalanche effect in AES-128: one flipped plaintext bit changes 70 of the 128 ciphertext bits, and one flipped key bit changes 60 of them](../../src/assets/images/notes/icp473-study-guides/aes-avalanche.png 'invertable-white')
 
 ### 6.9 The strength of DES
 
@@ -1523,7 +1523,7 @@ Some authors advise against any use at all.
 - The key must be changed after **2^(n/2) blocks**, where n is the block size.
 - It is considered one of the most secure and efficient modes for AES.
 
-<CipherModesImage />
+![A picture of a padlock encrypted with AES-128: the shape stays visible with ECB, and CBC and CTR give noise](../../src/assets/images/notes/icp473-study-guides/modes-on-an-image.png 'invertable-white')
 
 External material:
 
@@ -1793,7 +1793,7 @@ Plus the two further considerations: speed in software, and ease of analysis.
 > **If the exam asks whether the code "undoes" the encryption, the answer is no.**
 > The half swap is only the final step of the Feistel structure, not the inversion.
 
-<FeistelRound initial-phase="swap" />
+![The variable invertido swaps the halves of the ciphertext, and 4 of its 16 bits differ from the original block](../../src/assets/images/notes/icp473-study-guides/feistel-swap.png 'invertable-white')
 
 ### Section 4: DES and 3DES
 
@@ -1981,7 +1981,7 @@ GCM is an **AEAD** mode (Authenticated Encryption with Associated Data): it deli
 properties in one pass, with a single key, and without the risk of combining cipher and MAC in
 the wrong order.
 
-<CipherTamper />
+![One flipped ciphertext bit: with AES-CBC the receiver reads R$ 8100 instead of R$ 0100 and gets no error, and with AES-GCM the tag does not match and no plaintext is released](../../src/assets/images/notes/icp473-study-guides/cbc-against-gcm.png 'invertable-white')
 
 ---
 
@@ -2084,7 +2084,7 @@ Two examples that get a perfect frequency score and are not random:
 
 The rule: accept a sequence as random only if it passes **every** test.
 
-<RandomnessTests initial-preset="alternating" />
+![Two sequences of 128 bits, 0101...01 and 000...111: each has 64 ones and passes the frequency test, and each fails the runs test, with 128 runs and 2 runs against 64 expected](../../src/assets/images/notes/icp473-study-guides/nist-patterns.png 'invertable-white')
 
 ---
 

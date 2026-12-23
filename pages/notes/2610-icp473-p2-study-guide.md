@@ -196,7 +196,7 @@ C_i = P_i XOR E(K, counter + i)
 P_i = C_i XOR E(K, counter + i)
 ```
 
-<CipherModesImage />
+![A picture of a padlock encrypted with AES-128: the shape stays visible with ECB, and CBC and CTR give noise](../../src/assets/images/notes/icp473-study-guides/modes-on-an-image.png 'invertable-white')
 
 External material:
 
@@ -251,7 +251,7 @@ authenticity before the plaintext is released.
 | **CTR** | Yes                                  | **No.** Needs an external MAC             |
 | **GCM** | Yes (through CTR)                    | **Yes** (through GHASH). An **AEAD** mode |
 
-<CipherTamper />
+![One flipped ciphertext bit: with AES-CBC the receiver reads R$ 8100 instead of R$ 0100 and gets no error, and with AES-GCM the tag does not match and no plaintext is released](../../src/assets/images/notes/icp473-study-guides/cbc-against-gcm.png 'invertable-white')
 
 External material:
 
@@ -419,7 +419,7 @@ C_i: bit i of the hash, m: number of blocks, b_(ij): bit i of block j
 XOR is commutative and associative. An attacker modifies the message without detection.
 Conclusion: integrity needs cryptographic hash functions that are collision resistant.
 
-<XorHashReorder />
+![The XOR hash of the blocks 11001100, 01010101 and 11000111 is 01011110, and it stays the same when the attacker swaps the first two blocks](../../src/assets/images/notes/icp473-study-guides/xor-hash-reorder.png 'invertable-white')
 
 ### 2.11 Preimages and collisions (slides 284 to 285)
 
@@ -501,7 +501,7 @@ than a preimage attack: about **`2^(m/2)`** attempts. This is the **birthday par
 group of 23 people the chance that two share a birthday is above 50%. The probability of a
 collision grows fast with the number of attempts.
 
-<BirthdayCollision :spaces="['hash', 'birthday']" />
+![Two probability curves: a shared birthday passes 50% at 23 people, and a collision of a 32 bit hash passes 50% at 77,164 messages, close to 2^16 = 65,536](../../src/assets/images/notes/icp473-study-guides/birthday-hash.png 'invertable-white')
 
 External material:
 
@@ -840,10 +840,7 @@ row with remainder 1 is d (add φ(n) when it is negative).
   6 =  6 * 1 + 0
 ```
 
-On the web page, a figure runs these steps for any small p, q, e and M, so you can check a run
-on paper line by line.
-
-<RsaByHand />
+![RSA with p = 17 and q = 11: Bob makes the keys and publishes {7, 187}, Alice sends C = 11 for M = 88, and Bob computes 11^23 mod 187 = 88 by repeated squaring](../../src/assets/images/notes/icp473-study-guides/rsa-by-hand.png 'invertable-white')
 
 **Security (slide 348):** `n = p * q` with p and q large secret primes. If p and q are
 found, the attacker computes `φ(n) = (p - 1)(q - 1)`, then `d ≡ e^-1 (mod φ(n))`, and
@@ -973,7 +970,9 @@ and encrypts it again with the other, so neither side notices.
 **Cause of the vulnerability:** the protocol **does not authenticate the participants**.
 **Solution:** digital signatures and certificates.
 
-<DiffieHellmanExchange />
+![Diffie-Hellman with q = 353 and α = 3: Alice sends 40, Bob sends 248, and both compute K = 160](../../src/assets/images/notes/icp473-study-guides/diffie-hellman.png 'invertable-white')
+
+![Man-in-the-middle attack on the same exchange: Darth answers Alice with 176 and Bob with 69, shares K2 = 111 with Alice and K1 = 125 with Bob, and reads each message](../../src/assets/images/notes/icp473-study-guides/diffie-hellman-mitm.png 'invertable-white')
 
 External material:
 
@@ -1202,7 +1201,7 @@ The MAC is appended at the end of the packet.
 5. **Extract** the original datagram: remove the padding.
 6. **Forward** the original datagram, now in clear, into the branch network, to 172.16.2.48.
 
-<EspTunnelPacket />
+![ESP in tunnel mode in six steps: the original datagram gets a trailer, both are encrypted, then the ESP header, the MAC and the new IP header are added](../../src/assets/images/notes/icp473-study-guides/esp-tunnel-mode.png 'invertable-white')
 
 ### 4.10 IKE, Internet Key Exchange (slides 405 to 409)
 
