@@ -104,6 +104,9 @@ function notify() {
 }
 
 function onInsert(message: ChatMessage) {
+  // A message sent while the box loads can also be in the fetched list
+  if (messages.value.some(existing => existing.id === message.id))
+    return
   messages.value.push(message)
   if (message.userId !== userId)
     notify()

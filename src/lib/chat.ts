@@ -110,7 +110,10 @@ export async function setChatName(name: string): Promise<void> {
     throw new Error(error.message)
 }
 
-/** Newest `limit` messages, oldest first. `before` pages backwards from a createdAt. */
+/**
+ * Newest `limit` messages, oldest first. `before` pages backwards from a
+ * createdAt. Rejects with the database error message.
+ */
 export async function fetchMessages(limit: number, before?: string): Promise<ChatMessage[]> {
   const supabase = await getSupabase()
   if (!supabase)
@@ -126,8 +129,8 @@ export async function fetchMessages(limit: number, before?: string): Promise<Cha
     query = query.lt('created_at', before)
 
   const { data, error } = await query
-  if (error || !data)
-    return []
+  if (error)
+    throw new Error(error.message)
 
   return (data as ChatMessageRow[]).map(rowToMessage).reverse()
 }
