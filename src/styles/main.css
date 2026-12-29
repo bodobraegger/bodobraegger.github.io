@@ -8,12 +8,15 @@
   --fg: light-dark(#333, #ccc);
   --fg-deep: light-dark(#222, #ddd);
   --fg-deeper: light-dark(#111, #eee);
-  --c-highlight: var(--fg);
   --fg-muted: color-mix(in srgb, var(--fg) 60%, transparent);
   --c-border: color-mix(in srgb, var(--fg) 25%, transparent);
   --c-border-soft: color-mix(in srgb, var(--fg) 15%, transparent);
 
   --c-error: #f44;
+
+  /* src/composables/useSelectionColors.ts sets a new pair for each page */
+  --c-stripe-text: #ff0;
+  --c-stripe: #00f;
 
   /* The photocopy filter of index.html. A phone paints it too slowly to keep
      the page smooth, so there it is off everywhere but the footer. */
@@ -152,21 +155,27 @@ button,
   }
 }
 
-/* The current page carries a dot pattern in the navigation. */
-.nav a.router-link-active {
-  background: repeating-conic-gradient(var(--fg) 0% 25%, transparent 0% 100%) 1px 0.5px / 2px 2px;
-}
+/* The stripes of the current page, a clicked link and a pressed key. The upper
+   layer paints the letters, light where they cross a stripe, the lower one the
+   stripes. Both are backgrounds, because a link in the text can break over two
+   lines, where an overlay would not follow it. */
+.nav a.router-link-active,
+.nav button:active,
+a:is(:focus, :active):not(:has(img), .header-anchor),
+button:active kbd,
+kbd.pressed {
+  background:
+    repeating-conic-gradient(var(--c-bg) 0% 25%, var(--c-stripe-text) 0% 100%) 1px 0.5px / 2px 2px,
+    repeating-conic-gradient(var(--c-stripe) 0% 25%, transparent 0% 100%) 1px 0.5px / 2px 2px;
+  -webkit-background-clip: text, border-box;
+  background-clip: text, border-box;
+  -webkit-text-fill-color: transparent;
 
-/* A clicked link stays inverted until the focus moves on. The text tokens are
-   swapped on the link itself, so its hover colours and its children follow. */
-a:is(:focus, :active):not(:has(img), .header-anchor) {
-  --fg: var(--c-bg);
-  --fg-deep: var(--c-bg);
-  --fg-deeper: var(--c-bg);
-  color: var(--c-bg) !important;
-  background: var(--c-highlight);
-  border-color: var(--c-highlight) !important;
-  opacity: 1;
+  /* The rows of the lists hold translucent parts, which the upper layer does
+     not reach, so their letters take the plain colour. */
+  &.item {
+    -webkit-text-fill-color: var(--c-stripe-text);
+  }
 }
 
 * {

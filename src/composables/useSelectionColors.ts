@@ -25,28 +25,43 @@ const SELECTION_PAIRS = CHANNEL_SETS.flatMap(color => BACKGROUND_SETS
   .filter(background => background !== color && contrast(color, background) >= MIN_CONTRAST)
   .map(background => [toHex(color), toHex(background)]))
 
-let lastBackground = ''
-
-/** A random pair whose background differs from the last one. */
-export function chooseSelectionColors(root = document.documentElement) {
+/** A random pair whose background differs from the given one. */
+function choosePair(lastBackground: string) {
   const candidates = SELECTION_PAIRS.filter(([, background]) => background !== lastBackground)
-  const [color, background] = candidates[Math.floor(Math.random() * candidates.length)]
+  return candidates[Math.floor(Math.random() * candidates.length)]
+}
+
+let lastBackground = ''
+let lastStripe = ''
+
+export function chooseSelectionColors(root = document.documentElement) {
+  const [color, background] = choosePair(lastBackground)
   lastBackground = background
   root.style.setProperty('--selection-color', color)
   root.style.setProperty('--selection-background', background)
+}
+
+function chooseStripeColors(root: HTMLElement) {
+  const [color, stripe] = choosePair(lastStripe)
+  lastStripe = stripe
+  root.style.setProperty('--c-stripe-text', color)
+  root.style.setProperty('--c-stripe', stripe)
 }
 
 /**
  * Gives each new text selection another random pair of colors. The pair for
  * the next selection is set when the current one ends: a change at the start
  * would restyle the whole page while the selection is drawn, and the first
- * frames would show the old pair.
+ * frames would show the old pair. Each page gives the stripes another pair.
  */
 export function useSelectionColors() {
   if (!defaultDocument)
     return
   const root = defaultDocument.documentElement
   chooseSelectionColors(root)
+
+  const route = useRoute()
+  watch(() => route.path, () => chooseStripeColors(root), { immediate: true })
 
   let selecting = false
   useEventListener(defaultDocument, 'selectionchange', () => {
