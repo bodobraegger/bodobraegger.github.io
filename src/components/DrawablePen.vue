@@ -53,6 +53,13 @@ const isDetached = ref(false)
 const moveOnly = ref(false)
 const isPickedUp = ref(false)
 const controlsVisible = ref(false)
+const pressedKeys = ref(new Set<string>())
+const keyGroups = [
+  { keys: ['Ctrl', 'Z'], label: 'Undo', action: undo },
+  { keys: ['Ctrl', 'Y'], label: 'Redo', action: redo },
+  { keys: ['Right-click'], label: 'Put down', action: putDownPen },
+  { keys: ['R', 'E', 'S', 'E', 'T'], label: 'Return pen', action: returnPen },
+]
 // Where the ink leaves a drawn pencil, measured from the pen's own corner. The
 // hand-set offsets stay in charge of the pens that are still emoji.
 const glyphTip = ref<{ x: number, y: number } | null>(null)
@@ -860,10 +867,24 @@ function pickUpPen(e: MouseEvent) {
   window.addEventListener('mousedown', handlePenMouseDown, { signal })
   window.addEventListener('mouseup', handlePenMouseUp, { signal })
   window.addEventListener('contextmenu', handleRightClick, { signal })
+  // Capture, because the undo handler stops the event before it bubbles
+  window.addEventListener('keydown', showPressedKey, { signal, capture: true })
+  window.addEventListener('keyup', clearPressedKeys, { signal, capture: true })
+  window.addEventListener('blur', clearPressedKeys, { signal })
+}
+
+function showPressedKey(e: KeyboardEvent) {
+  pressedKeys.value.add(e.key === 'Control' ? 'CTRL' : e.key.toUpperCase())
+}
+
+/** Clears all keys at once: macOS reports no keyup for a letter held with Cmd. */
+function clearPressedKeys() {
+  pressedKeys.value.clear()
 }
 
 /** Leaves the pen where it is; a right click does this. */
 function putDownPen() {
+  clearPressedKeys()
   isPickedUp.value = false
   hideControls()
 
@@ -1300,20 +1321,18 @@ function showHintOnce() {
   <!-- Control panel when pen is picked up (new mode only) -->
   <div
     v-if="controlsVisible && !props.dragAndDraw"
-    class="pen-controls-container z-1000"
+    class="pen-controls-container font-mono z-1000"
     @mousedown.stop @mouseup.stop @click.stop @contextmenu.stop
   >
-    <button class="close-btn" title="Return pen to original position" @click="returnPen">
-      <span>✕</span>
-      <sub>right-click</sub>
-    </button>
-    <button title="Undo (Ctrl+Z)" @click="undo">
-      <span>↶</span>
-      <sub>ctrl+z</sub>
-    </button>
-    <button title="Redo (Ctrl+Y)" @click="redo">
-      <span>↷</span>
-      <sub>ctrl+y</sub>
+    <button v-for="group in keyGroups" :key="group.label" class="whitespace-nowrap" @click="group.action">
+      <span class="flex gap-1">
+        <kbd
+          v-for="(key, position) in group.keys"
+          :key="position"
+          :class="{ pressed: pressedKeys.has(key.toUpperCase()) }"
+        >{{ key }}</kbd>
+      </span>
+      {{ group.label }}
     </button>
     <div class="pen-controls-items">
       <input
@@ -1495,10 +1514,20 @@ html.dark .drawing-canvas {
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    sub {
-      margin: -0.5rem 0 0.5rem;
-    }
+    align-items: flex-start;
+    border: 0;
+    font-size: 0.75rem;
+  }
+  kbd {
+    border: 1px solid var(--fg);
+    border-bottom-width: 2px;
+    padding: 0 0.3em;
+    font: inherit;
+  }
+  button:active kbd,
+  kbd.pressed {
+    background: var(--fg);
+    color: var(--c-bg);
   }
   .pen-controls-items {
     display: flex;
