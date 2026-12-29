@@ -8,7 +8,6 @@ const props = defineProps<{
   pens: PenEntry[]
   activeId: string | null
   open: boolean
-  hint: boolean
 }>()
 
 const emit = defineEmits<{
@@ -73,10 +72,6 @@ function select(pen: PenEntry) {
     </button>
 
     <template v-else>
-      <p v-if="hint" class="pen-panel pen-toolbar-hint">
-        one finger draws · two fingers scroll
-      </p>
-
       <div v-if="settingsOpen && activePen" class="pen-panel pen-toolbar-settings">
         <input
           v-model.number="sliderValue"
@@ -315,15 +310,5 @@ html.dark .pen-toolbar-swatch {
   padding: 0;
   background: transparent;
   border: 0;
-}
-
-.pen-toolbar-hint {
-  display: flex;
-  align-items: center;
-  height: 23px;
-  margin: 0;
-  padding: 0 0.4rem;
-  color: var(--fg-muted);
-  font-size: 0.75rem;
 }
 </style>

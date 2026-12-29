@@ -128,14 +128,11 @@ const isTouch = useMediaQuery(TOUCH_POINTER_QUERY)
 const touchEnabled = computed(() => props.mobile && isTouch.value)
 const isToolbarOwner = computed(() => registry.ownerId.value === registryId.value)
 const activePen = computed(() => registry.pens.find(pen => pen.id === registry.activeId.value) ?? null)
-const showTouchHint = ref(false)
-const touchHintKey = 'drawable-pen-touch-hint'
 
 const touchLayer = ref<HTMLElement>()
 let drawingTouchId: number | null = null
 let gestureIsScroll = false
 let touchPen: PenEntry | null = null
-let hintTimeout: number | null = null
 
 // Global state to track which pen is currently picked up.
 // Server render has no window, so it gets a fresh local object per render.
@@ -374,8 +371,6 @@ onUnmounted(() => {
 
   if (props.mobile)
     unregisterPen(effectiveCanvasId, registryId.value)
-  if (hintTimeout)
-    clearTimeout(hintTimeout)
   if (resizeTimeout)
     clearTimeout(resizeTimeout)
   if (tipFrame !== null)
@@ -1265,7 +1260,6 @@ watch(touchLayer, (layer, previous) => {
 
 function selectTouchPen(id: string) {
   registry.activeId.value = id
-  showHintOnce()
 }
 
 function putDownTouchPen() {
@@ -1274,23 +1268,6 @@ function putDownTouchPen() {
   gestureIsScroll = false
   registry.activeId.value = null
   registry.open.value = false
-}
-
-/** Explains the two-finger gesture the first time a pen is taken in hand. */
-function showHintOnce() {
-  try {
-    if (localStorage.getItem(touchHintKey))
-      return
-    localStorage.setItem(touchHintKey, '1')
-  }
-  catch {
-    // A browser that blocks storage shows the hint every time, which is fine.
-  }
-
-  showTouchHint.value = true
-  if (hintTimeout)
-    clearTimeout(hintTimeout)
-  hintTimeout = window.setTimeout(() => showTouchHint.value = false, 5000)
 }
 </script>
 
@@ -1366,7 +1343,6 @@ function showHintOnce() {
     :pens="registry.pens"
     :active-id="registry.activeId.value"
     :open="registry.open.value"
-    :hint="showTouchHint && !!activePen"
     @update:open="registry.open.value = $event"
     @select="selectTouchPen"
     @put-down="putDownTouchPen"
@@ -1523,11 +1499,6 @@ html.dark .drawing-canvas {
     border-bottom-width: 2px;
     padding: 0 0.3em;
     font: inherit;
-  }
-  button:active kbd,
-  kbd.pressed {
-    background: var(--fg);
-    color: var(--c-bg);
   }
   .pen-controls-items {
     display: flex;
