@@ -8,6 +8,7 @@
   --fg: light-dark(#333, #ccc);
   --fg-deep: light-dark(#222, #ddd);
   --fg-deeper: light-dark(#111, #eee);
+  --c-highlight: var(--fg);
   --fg-muted: color-mix(in srgb, var(--fg) 60%, transparent);
   --c-border: color-mix(in srgb, var(--fg) 25%, transparent);
   --c-border-soft: color-mix(in srgb, var(--fg) 15%, transparent);
@@ -149,6 +150,23 @@ button,
     opacity: 1;
     border: 1px solid var(--fg-deeper);
   }
+}
+
+/* The current page carries a dot pattern in the navigation. */
+.nav a.router-link-active {
+  background: repeating-conic-gradient(var(--fg) 0% 25%, transparent 0% 100%) 1px 0.5px / 2px 2px;
+}
+
+/* A clicked link stays inverted until the focus moves on. The text tokens are
+   swapped on the link itself, so its hover colours and its children follow. */
+a:is(:focus, :active):not(:has(img), .header-anchor) {
+  --fg: var(--c-bg);
+  --fg-deep: var(--c-bg);
+  --fg-deeper: var(--c-bg);
+  color: var(--c-bg) !important;
+  background: var(--c-highlight);
+  border-color: var(--c-highlight) !important;
+  opacity: 1;
 }
 
 * {
