@@ -156,13 +156,15 @@ button,
   }
 }
 
-/* The stripes of the current page, a clicked link and a pressed key. The upper
+/* The stripes of what is current, selected, pressed or clicked. The upper
    layer paints the letters, light where they cross a stripe, the lower one the
    stripes. Both are backgrounds, because a link in the text can break over two
    lines, where an overlay would not follow it. */
-.nav a.router-link-active,
-.nav button:active,
-a:is(:focus, :active):not(:has(img), .header-anchor),
+a.router-link-active,
+[aria-current='true'],
+.category-chip:active,
+button:is(:active, [aria-pressed='true']):not(:disabled, .lightbox, :has(kbd)),
+a:is(:focus, :active):not(:has(img, .category-chip:active), .header-anchor),
 button:active kbd,
 kbd.pressed {
   background:
@@ -173,9 +175,10 @@ kbd.pressed {
   -webkit-text-fill-color: transparent;
   border-color: transparent !important;
 
-  /* The rows of the lists hold translucent parts, which the upper layer does
-     not reach, so their letters take the plain colour. */
-  &.item {
+  /* The upper layer does not reach the translucent parts of a list row or the
+     moving line of the chat, and it would hide an emoji. Their letters take the
+     plain colour. */
+  &:is(.item, .chat-widget-bar, .pen-toolbar-pen, .pen-toolbar-fab) {
     -webkit-text-fill-color: var(--c-stripe-text);
   }
 }

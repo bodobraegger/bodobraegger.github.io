@@ -92,13 +92,15 @@ onBeforeMount(() => disableSlidingIfVisited('visited-projects'))
         <li>
           <a
             href="javascript:void(0)"
-            :class="activeCategory === null ? 'op100! border-solid!' : ''"
+            :aria-current="activeCategory === null"
+            :class="activeCategory === null ? 'op100!' : ''"
             @click="toggleCategory(null)"
           >all</a>
         </li>
         <li v-for="key of categories" :key="key">
           <a
             href="javascript:void(0)"
+            :aria-current="activeCategory === key"
             :class="activeCategory === key || hoveredCategory === key ? 'op100! border-solid!' : ''"
             @mouseenter="setHoveredCategory(key)"
             @mouseleave="setHoveredCategory(null)"

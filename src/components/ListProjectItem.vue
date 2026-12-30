@@ -65,9 +65,11 @@ onMounted(fetchViewCount)
             <span
               v-if="category"
               class="category-chip align-middle flex-none not-italic font-normal font-mono text-xs border border-current border-dashed px-px my-auto cursor-pointer transition-opacity"
+              :aria-current="activeCategory === category"
               :class="activeCategory === category || hoveredCategory === category ? 'op100 border-solid' : 'op60 hover:op100 hover:border-solid'"
               @mouseenter="emit('hover', category ?? null)"
               @mouseleave.stop="emit('hover', null)"
+              @mousedown.prevent
               @click.stop.prevent="emit('filter', category)"
             >{{ category }}</span>
           </div>

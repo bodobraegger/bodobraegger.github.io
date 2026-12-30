@@ -179,7 +179,7 @@ function select(pen: PenEntry) {
 /* Every part of the toolbar stands 23px tall, the outer height of the chat bar, so the
    buttons take their height from the bar and the line height of the page is
    kept out of it. */
-.pen-toolbar button {
+:where(.pen-toolbar) button {
   padding: 0;
   line-height: 1;
   display: flex;

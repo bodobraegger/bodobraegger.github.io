@@ -64,7 +64,7 @@ export function useSelectionColors() {
   chooseStripeColors(root)
 
   useEventListener(defaultDocument, 'pointerdown', (event) => {
-    const pressed = (event.target as Element).closest<HTMLElement>('a, button')
+    const pressed = (event.target as Element).closest<HTMLElement>('a, button, .category-chip')
     if (pressed)
       chooseStripeColors(pressed)
   }, { capture: true, passive: true })
