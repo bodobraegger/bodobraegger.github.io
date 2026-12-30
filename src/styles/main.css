@@ -170,6 +170,7 @@ kbd.pressed {
   -webkit-background-clip: text, border-box;
   background-clip: text, border-box;
   -webkit-text-fill-color: transparent;
+  border-color: transparent !important;
 
   /* The rows of the lists hold translucent parts, which the upper layer does
      not reach, so their letters take the plain colour. */
