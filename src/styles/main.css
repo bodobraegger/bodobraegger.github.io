@@ -14,7 +14,8 @@
 
   --c-error: #f44;
 
-  /* src/composables/useSelectionColors.ts sets a new pair for each page */
+  /* src/composables/useSelectionColors.ts sets a pair at the page load, and
+     a new one on each element that is pressed */
   --c-stripe-text: #ff0;
   --c-stripe: #00f;
 

@@ -41,18 +41,19 @@ export function chooseSelectionColors(root = document.documentElement) {
   root.style.setProperty('--selection-background', background)
 }
 
-function chooseStripeColors(root: HTMLElement) {
+function chooseStripeColors(element: HTMLElement) {
   const [color, stripe] = choosePair(lastStripe)
   lastStripe = stripe
-  root.style.setProperty('--c-stripe-text', color)
-  root.style.setProperty('--c-stripe', stripe)
+  element.style.setProperty('--c-stripe-text', color)
+  element.style.setProperty('--c-stripe', stripe)
 }
 
 /**
  * Gives each new text selection another random pair of colors. The pair for
  * the next selection is set when the current one ends: a change at the start
  * would restyle the whole page while the selection is drawn, and the first
- * frames would show the old pair. Each page gives the stripes another pair.
+ * frames would show the old pair. Each press on a link or a button gives the
+ * stripes of that element another pair.
  */
 export function useSelectionColors() {
   if (!defaultDocument)
@@ -60,8 +61,13 @@ export function useSelectionColors() {
   const root = defaultDocument.documentElement
   chooseSelectionColors(root)
 
-  const route = useRoute()
-  watch(() => route.path, () => chooseStripeColors(root), { immediate: true })
+  chooseStripeColors(root)
+
+  useEventListener(defaultDocument, 'pointerdown', (event) => {
+    const pressed = (event.target as Element).closest<HTMLElement>('a, button')
+    if (pressed)
+      chooseStripeColors(pressed)
+  }, { capture: true, passive: true })
 
   let selecting = false
   useEventListener(defaultDocument, 'selectionchange', () => {
