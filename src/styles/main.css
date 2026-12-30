@@ -166,8 +166,8 @@ a:is(:focus, :active):not(:has(img), .header-anchor),
 button:active kbd,
 kbd.pressed {
   background:
-    repeating-conic-gradient(var(--c-bg) 0% 25%, var(--c-stripe-text) 0% 100%) 1px 0.5px / 2px 2px,
-    repeating-conic-gradient(var(--c-stripe) 0% 25%, transparent 0% 100%) 1px 0.5px / 2px 2px;
+    repeating-conic-gradient(var(--c-bg) 0% 25%, var(--c-stripe-text) 0% 100%) 0 0.5px / 2px 2px,
+    repeating-conic-gradient(var(--c-stripe) 0% 25%, transparent 0% 100%) 0 0.5px / 2px 2px;
   -webkit-background-clip: text, border-box;
   background-clip: text, border-box;
   -webkit-text-fill-color: transparent;
